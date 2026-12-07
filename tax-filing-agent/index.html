@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The page may load its own files and the Pyodide engine from jsDelivr, nothing else. The
+     browser enforces this: the spreadsheet a visitor opens here cannot be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax Filing Agent | Michael Ligamari</title>
+<meta name="description" content="An AI agent that turns a W-2 spreadsheet into the exact EFW2 file a state wage-reporting portal accepts, then checks it field by field. Try it in your browser with synthetic data.">
+<meta property="og:title" content="Tax Filing Agent | Michael Ligamari">
+<meta property="og:description" content="Spreadsheet in, state-ready wage file out, checked field by field. SSNs never sent to AI.">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="agent.css">
+<script src="agent.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#problem">Skip to content</a>
+
+<div class="nav">
+  <nav class="nav-bar" aria-label="Site">
+    <a class="brand" href="../" aria-label="Michael Ligamari, home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Michael Ligamari</span>
+    </a>
+    <ul class="tabs">
+      <li><a class="tab" href="../">Home</a></li>
+      <li><a class="tab active" href="./" aria-current="page">Tax Filing Agent</a></li>
+      <li><a class="tab" href="https://orbit-chatbot-henna.vercel.app" target="_blank" rel="noopener">Chatbot <span class="ext" aria-hidden="true">↗</span></a></li>
+    </ul>
+  </nav>
+  <nav class="subnav-bar" aria-label="On this page">
+    <ul>
+      <li><a class="link" href="#problem">The problem</a></li>
+      <li><a class="link" href="#how">How it works</a></li>
+      <li><a class="link" href="#try">Try it</a></li>
+      <li><a class="link" href="#why">Why not a chatbot</a></li>
+      <li><a class="link" href="#details">Details</a></li>
+      <li><a class="link" href="#status">Status</a></li>
+    </ul>
+  </nav>
+</div>
+
+<header class="hero" id="top">
+  <span class="ring r1" aria-hidden="true"></span>
+  <span class="ring r2" aria-hidden="true"></span>
+  <div class="wrap">
+    <span class="label">Project · AI agent · Python</span>
+    <h1>Tax Filing Agent</h1>
+    <p class="sub">Turns a W-2 spreadsheet into the exact file a state wage-reporting portal accepts, and checks every field before anyone uploads it.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#try">Try it in your browser ↓</a>
+      <a class="btn btn-dark" href="https://github.com/mligamari/Tax-Filing-Agent" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    </div>
+    <ul class="chips hero-chips">
+      <li>Runs in your browser</li>
+      <li>SSNs never sent to AI</li>
+      <li>Checked field by field</li>
+      <li>Synthetic data only</li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section class="section" id="problem" aria-labelledby="problem-h">
+    <div class="wrap">
+      <div class="section-head"><span class="label">01 — The problem</span><h2 id="problem-h">One misplaced character and the state rejects the file</h2></div>
+      <p class="lead">Employers report every worker’s wages to the states. Most state portals accept a fixed-width text file in the Social Security Administration’s EFW2 format or the ICESA format, where each line has an exact length and every field sits at an exact character position. At Epiq Global I built these files by translating SSA specifications into state-specific wage reports. This agent does that job: it reads the payroll spreadsheet, writes the state’s file, and checks it.</p>
+      <div class="stats">
+        <div class="stat"><strong>512</strong><span>characters in every line of an EFW2 file, each at a fixed position</span></div>
+        <div class="stat"><strong>246</strong><span>field positions, all generated from SSA’s published specification, none typed by hand</span></div>
+        <div class="stat"><strong>51</strong><span>states and DC surveyed from official sources to choose where to start: Virginia</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head"><span class="label">02 — How it works</span><h2 id="how-h">AI where judgment helps. Plain code where precision matters.</h2></div>
+      <ol class="flow">
+        <li><span class="step-n">1</span><h3>Read</h3><p>The spreadsheet is read on your own computer. On this page, inside your browser.</p></li>
+        <li><span class="step-n">2</span><h3>Map</h3><p>AI proposes which column holds which W-2 box. It sees headers and the shape of values, like <code>###-##-####</code>, never a value.</p></li>
+        <li><span class="step-n">3</span><h3>Review</h3><p>A person confirms the mapping. Anything uncertain is left for them to choose.</p></li>
+        <li><span class="step-n">4</span><h3>Write</h3><p>Plain code writes the file from layout tables generated from SSA’s official specification.</p></li>
+        <li><span class="step-n">5</span><h3>Check</h3><p>A separate checker reads the finished file back and compares every field with the spreadsheet. No match, no file.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="try" aria-labelledby="try-h">
+    <div class="wrap">
+      <div class="section-head"><span class="label">03 — Try it</span><h2 id="try-h">Spreadsheet in, state file out</h2></div>
+      <p class="lead">This runs the agent’s real Python code inside your browser. Your spreadsheet is not uploaded anywhere: the page has no server, and its security policy blocks it from contacting any site except this one and the public CDN that serves the Python engine.</p>
+
+      <div class="engine" id="engine" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="engine-text">The agent’s engine (Python, about 12 MB) starts loading when you reach this section.</span>
+      </div>
+
+      <div class="demo">
+        <!-- Step 1 -->
+        <article class="card" id="step1">
+          <h3 class="card-h"><span class="num">1</span> Get a sample spreadsheet</h3>
+          <p class="muted">Every person and company in these files is made up.</p>
+          <div class="downloads">
+            <a class="file" href="samples/w2_2025_va_synthetic.xlsx" download>
+              <span class="file-ic" aria-hidden="true">XLSX</span>
+              <span><strong>Clean W-2 workbook</strong><small>50 employees of a Virginia company, tax year 2025, with a Quarterly Wages sheet. 52 KB</small></span>
+            </a>
+            <a class="file" href="samples/payroll_export_2025_va_messy.xlsx" download>
+              <span class="file-ic" aria-hidden="true">XLSX</span>
+              <span><strong>Messy payroll export</strong><small>Short, odd headers, SSNs and ZIP codes saved as numbers, dollars saved as text. 17 KB</small></span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Step 2 -->
+        <article class="card" id="step2">
+          <h3 class="card-h"><span class="num">2</span> Add it here</h3>
+          <label class="drop" id="drop">
+            <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+            <strong>Drop the .xlsx file here, or click to choose it</strong>
+            <span>It is read inside your browser and never leaves this device.</span>
+          </label>
+          <div class="quick">
+            <span class="muted">Or skip the download:</span>
+            <button class="chip-btn" type="button" data-sample="samples/w2_2025_va_synthetic.xlsx">Use the clean sample</button>
+            <button class="chip-btn" type="button" data-sample="samples/payroll_export_2025_va_messy.xlsx">Use the messy sample</button>
+          </div>
+          <p class="loaded hidden" id="loaded"></p>
+        </article>
+
+        <!-- Step 3 -->
+        <article class="card hidden" id="step3">
+          <h3 class="card-h"><span class="num">3</span> Review the column mapping</h3>
+          <p class="muted">Every payroll system names its columns differently. The agent proposed which column holds each W-2 field. Change any row before the file is written. Uncertain fields are highlighted and left for you.</p>
+          <div class="callout warn hidden" id="missing"></div>
+          <div class="table-wrap">
+            <table class="map">
+              <thead><tr><th scope="col">W-2 field</th><th scope="col">Spreadsheet column</th><th scope="col" class="shape-col">Values look like</th><th scope="col">Confidence</th></tr></thead>
+              <tbody id="map-body"></tbody>
+            </table>
+          </div>
+          <label class="toggle"><input type="checkbox" id="show-optional"> Show optional fields that were not found</label>
+          <p class="box12 muted" id="box12"></p>
+          <details class="more" id="payload-box">
+            <summary id="payload-summary">What an AI model would see</summary>
+            <p class="muted">On this public page the mapping comes from the agent’s offline header rules, so nothing is sent anywhere. When the agent runs on your own computer you can switch on Claude instead. This is the complete message it would receive: values are replaced by their shape, so <code>123-45-6789</code> becomes <code>###-##-####</code> and a name becomes <code>Aa</code>. Before sending, the agent checks the message, and the whole web request, against every cell in the workbook and refuses to send if any value appears.</p>
+            <pre id="payload"></pre>
+          </details>
+        </article>
+
+        <!-- Step 4 -->
+        <article class="card hidden" id="step4">
+          <h3 class="card-h"><span class="num">4</span> Choose the report</h3>
+          <div class="outputs" role="radiogroup" aria-label="Report to make">
+            <label class="output"><input type="radio" name="output" value="w2" checked>
+              <span><strong>Virginia annual W-2 file</strong><small>EFW2 format with Virginia’s state record, for Virginia Tax’s Web Upload.</small></span></label>
+            <label class="output"><input type="radio" name="output" value="ui">
+              <span><strong>Virginia quarterly unemployment wage file <em class="tag">Provisional</em></strong><small>EFW2 format for the Virginia Employment Commission. Needs a Quarterly Wages sheet (the clean sample has one).</small></span></label>
+            <label class="output disabled"><input type="radio" name="output" value="icesa" disabled>
+              <span><strong>ICESA format <em class="tag soon">Coming next</em></strong><small>The other common state format. VEC’s ICESA sample is already analyzed; the writer is next on the roadmap.</small></span></label>
+          </div>
+          <div class="row">
+            <label>Tax year <select id="year"></select></label>
+            <label id="quarter-label" class="hidden">Quarter
+              <select id="quarter"><option value="1">Q1 (Jan to Mar)</option><option value="2">Q2 (Apr to Jun)</option><option value="3">Q3 (Jul to Sep)</option><option value="4">Q4 (Oct to Dec)</option></select></label>
+          </div>
+          <div class="go">
+            <button class="btn btn-primary" id="build" type="button" disabled>Make the file and check it</button>
+            <span class="status" id="build-status"></span>
+          </div>
+        </article>
+
+        <!-- Step 5 -->
+        <article class="card hidden" id="step5">
+          <h3 class="card-h"><span class="num">5</span> Your checked file</h3>
+          <div id="result"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint" id="why" aria-labelledby="why-h">
+    <div class="wrap">
+      <div class="section-head"><span class="label">04 — Why not a chatbot</span><h2 id="why-h">Why not paste the spreadsheet into ChatGPT, Claude or Gemini?</h2></div>
+      <p class="lead">A general chatbot can explain the EFW2 format. It can’t be trusted to produce the file. Here is what this agent does that a chat window doesn’t.</p>
+      <div class="compare" role="table" aria-label="A general chatbot compared with this agent">
+        <div class="compare-row compare-head" role="row">
+          <span role="columnheader"></span>
+          <span role="columnheader">Paste into a chatbot</span>
+          <span role="columnheader">This agent</span>
+        </div>
+        <div class="compare-row" role="row">
+          <h3 role="rowheader">Privacy</h3>
+          <p role="cell" class="them">Every SSN, name and salary goes to a third-party server.</p>
+          <p role="cell" class="us">Names, SSNs and wages stay on your computer until you upload the finished file to the state. The AI sees only headers and value shapes, not even an SSN’s last four digits. Each request is checked against every cell before it is sent, and an audit log keeps an exact copy. It can also run with no AI at all, or with a model on your own computer.</p>
+        </div>
+        <div class="compare-row" role="row">
+          <h3 role="rowheader">Exact positions</h3>
+          <p role="cell" class="them">Language models read text in chunks, not single characters, so they lose count across a 512-character line and fields slide into their neighbors’ positions.</p>
+          <p role="cell" class="us">Every position comes from layout tables generated from SSA’s official specification text, and plain code places every character. Nothing is guessed, so there is no column displacement.</p>
+        </div>
+        <div class="compare-row" role="row">
+          <h3 role="rowheader">Proof it’s right</h3>
+          <p role="cell" class="them">You find out when the state rejects the file.</p>
+          <p role="cell" class="us">A separate round-trip checker reads every record back and compares each field with the spreadsheet. The file is offered only if it passes.</p>
+        </div>
+        <div class="compare-row" role="row">
+          <h3 role="rowheader">State formats</h3>
+          <p role="cell" class="them">Generic EFW2 at best. States add their own records and rules.</p>
+          <p role="cell" class="us">State profiles built in: Virginia’s annual W-2 file with its state record, and the Virginia Employment Commission’s quarterly file, matched against VEC’s official sample.</p>
+        </div>
+        <div class="compare-row" role="row">
+          <h3 role="rowheader">Same answer every time</h3>
+          <p role="cell" class="them">Ask twice, get two different files.</p>
+          <p role="cell" class="us">Same spreadsheet in, byte-for-byte the same file out, protected by more than 180 automated tests.</p>
+        </div>
+        <div class="compare-row" role="row">
+          <h3 role="rowheader">Messy data</h3>
+          <p role="cell" class="them">Copies Excel’s mistakes into the file.</p>
+          <p role="cell" class="us">Restores leading zeros Excel dropped, removes punctuation from names, fits text to each field, and lists every change for a person to confirm.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="details" aria-labelledby="details-h">
+    <div class="wrap">
+      <div class="section-head"><span class="label">05 — Details</span><h2 id="details-h">Small fixes that keep a filing from bouncing</h2></div>
+      <div class="cards">
+        <article class="detail">
+          <span class="ring" aria-hidden="true"></span>
+          <h3>Leading zeros Excel dropped</h3>
+          <p>Excel saves an SSN that starts with 0 as an 8-digit number, and ZIP code 02134 as 2134. The agent notices IDs stored as numbers, restores the zeros, and flags each one for a person to confirm. The messy sample shows it.</p>
+        </article>
+        <article class="detail">
+          <span class="ring" aria-hidden="true"></span>
+          <h3>Punctuation removed from names</h3>
+          <p>State files expect names without punctuation, so O’Brien becomes OBRIEN, Batista-Cruz becomes BATISTACRUZ and St. Clair becomes ST CLAIR. Each change is listed in the results, and the checker rejects any file that still has punctuation in a name.</p>
+        </article>
+        <article class="detail">
+          <span class="ring" aria-hidden="true"></span>
+          <h3>Text fit to every field</h3>
+          <p>A street address longer than its 22-character field is cut at the field’s edge and flagged, instead of spilling into the next field and shifting the rest of the line.</p>
+        </article>
+        <article class="detail">
+          <span class="ring" aria-hidden="true"></span>
+          <h3>Tested on a real state portal</h3>
+          <p>A quarterly file went through a validation-only upload on the Virginia Employment Commission’s Web Upload site. The only errors were for the made-up employer account number, which only a registered employer has. Nothing was submitted.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint" id="status" aria-labelledby="status-h">
+    <div class="wrap">
+      <div class="section-head"><span class="label">06 — Status</span><h2 id="status-h">Where it stands</h2></div>
+      <div class="status-grid">
+        <div class="col">
+          <h3>Built</h3>
+          <ul class="ticks">
+            <li>Virginia annual W-2 file (EFW2), tax years 2025 and 2026</li>
+            <li>Virginia quarterly unemployment wage file (EFW2, VEC)</li>
+            <li>AI column mapper with an enforced privacy boundary, an audit log, and no-AI and local-model modes</li>
+            <li>Round-trip checker and more than 180 automated tests</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h3>Next</h3>
+          <ul class="ticks next">
+            <li>ICESA format, starting with Virginia’s quarterly file</li>
+            <li>More states. North Carolina is the next candidate from the 51-jurisdiction survey</li>
+          </ul>
+          <h3>Limits, stated plainly</h3>
+          <ul class="ticks limits">
+            <li>Portfolio project: synthetic data only, and nothing is filed with any agency</li>
+            <li>The quarterly file’s totals record follows VEC’s sample; one field’s meaning is inferred</li>
+            <li>This page uses the offline mapping rules. The Claude mode runs on your own computer with your own API key, so no key is ever put in a web page</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h3>How I ran it</h3>
+          <ul class="ticks how">
+            <li>Set the privacy rule before any code: SSNs never reach a cloud AI, enforced by automated tests</li>
+            <li>Chose the first state from a survey of official sources for all 50 states and DC</li>
+            <li>Defined done as a file that passes the round-trip check and matches saved reference files</li>
+            <li>Checked the work against the state’s own sample files and its real upload portal</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Michael Ligamari</span>
+    <span><a href="https://github.com/mligamari/Tax-Filing-Agent" target="_blank" rel="noopener">Source on GitHub ↗</a> · <a href="../">Back to home</a></span>
+  </div>
+</footer>
+</body>
+</html>
