@@ -4,10 +4,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Michael Ligamari | Cornell MBA Candidate, Product Management</title>
-<meta name="description" content="Michael Ligamari, Cornell SC Johnson MBA candidate pursuing product management, with experience in finance operations, tax and wage reporting, and customer-facing sales.">
-<meta property="og:title" content="Michael Ligamari | Cornell MBA Candidate, Product Management">
-<meta property="og:description" content="Cornell SC Johnson MBA candidate (Class of 2028) pursuing product management.">
+<title>Michael Ligamari | Cornell MBA Candidate</title>
+<meta name="description" content="Michael Ligamari, Cornell SC Johnson MBA candidate pursuing internships in product management, business operations, supply chain and strategy, with experience in finance operations, tax and wage reporting, and customer-facing sales.">
+<meta property="og:title" content="Michael Ligamari | Cornell MBA Candidate">
+<meta property="og:description" content="Cornell SC Johnson MBA candidate (Class of 2028) pursuing internship opportunities.">
 <meta property="og:image" content="profile.jpg">
 <meta name="theme-color" content="#ffffff">
 <style>
@@ -146,6 +146,16 @@
 
   /* About */
   .lead { font-size: clamp(1.15rem, 2.3vw, 1.5rem); line-height: 1.5; letter-spacing: -0.015em; max-width: 46ch; margin: 0 0 48px; }
+  .sublabel { font-family: var(--mono); font-weight: 400; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray); margin: 0 0 16px; }
+  .strengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 44px; }
+  .strength { border: 1px solid var(--line); border-radius: 20px; padding: 22px 22px 20px; transition: border-color 0.2s ease, transform 0.2s ease; }
+  .strength:hover { border-color: var(--lavender); transform: translateY(-1px); }
+  .strength h4 { margin: 0 0 8px; font-weight: 500; font-size: 1.05rem; letter-spacing: -0.015em; }
+  .strength p { margin: 0; color: #4a4f50; font-size: 0.95rem; line-height: 1.55; }
+  .coursework { margin-bottom: 44px; }
+  .stat-feature { background: linear-gradient(135deg, rgba(188, 182, 255, 0.35), rgba(173, 252, 249, 0.35)); }
+  .stat-feature::after { background: var(--violet) !important; }
+  .stat-feature strong { color: var(--violet); }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .stat { background: var(--cloud); border-radius: 24px; padding: 26px 24px; position: relative; overflow: hidden; }
   .stat::after { content: ""; position: absolute; left: 24px; top: 0; width: 36px; height: 3px; border-radius: 0 0 3px 3px; background: var(--aqua); }
@@ -196,6 +206,7 @@
   .t-tool::before, .legend .l-tool { background: var(--teal); }
   .t-domain::before, .legend .l-domain { background: var(--violet); }
   .t-other::before, .legend .l-other { background: var(--sage); }
+  .t-cust::before, .legend .l-cust { background: var(--lavender); box-shadow: inset 0 0 0 1px rgba(115, 83, 186, 0.35); }
 
   /* Contact */
   .contact { padding-top: 24px; }
@@ -231,6 +242,10 @@
   @media (max-width: 860px) {
     .job { grid-template-columns: 1fr; gap: 16px; }
     .stats { grid-template-columns: 1fr; }
+    .strengths { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .strengths { grid-template-columns: 1fr; }
   }
   @media (max-width: 720px) {
     :root { --sub-h: 0px; --nav-gap: 0px; }
@@ -295,7 +310,7 @@
   <div class="wrap">
     <span class="reveal label">Cornell SC Johnson · MBA ’28</span>
     <h1 class="reveal">Michael Ligamari</h1>
-    <p class="reveal sub">Cornell MBA candidate pursuing product management</p>
+    <p class="reveal sub">Cornell MBA candidate pursuing internship opportunities</p>
     <div class="reveal actions">
       <a class="btn btn-primary" href="#contact">Get in touch →</a>
       <a class="btn btn-dark" href="https://www.linkedin.com/in/michaelligamari" target="_blank" rel="noopener">LinkedIn ↗</a>
@@ -325,11 +340,26 @@
   <section class="section about" id="about" aria-labelledby="about-h">
     <div class="wrap">
       <div class="reveal section-head"><span class="label">01 — About</span><h2 id="about-h">About</h2></div>
-      <p class="reveal lead">I’m an MBA candidate at Cornell’s SC Johnson College of Business pursuing product management, active in the High Tech Club, Big Red Tech Strategy, and Digital Technology Immersion. In finance operations and sales roles in Oregon, I turned technical specs into what customers need, from translating SSA file specifications into state-specific wage reports at Epiq Global to turning Verizon 5G features into customer-specific benefits. I hold a BA in Economics from Reed College, speak advanced Spanish, and have produced music for more than 10 years, with releases on all major streaming platforms.</p>
+      <p class="reveal lead">I’m an MBA candidate at Cornell’s SC Johnson College of Business, pursuing internships in product management, business operations, supply chain and strategy. I chose the Digital Technology Immersion to build my course load around a career in tech, and I’m active in the High Tech Club and Big Red Tech Strategy.</p>
+
+      <h3 class="reveal sublabel">What I bring</h3>
+      <div class="strengths">
+        <div class="reveal strength"><h4>Customer empathy</h4><p>I start with the customer: finding their pain points, putting myself in their shoes and seeing the problem from their side.</p></div>
+        <div class="reveal strength"><h4>Creativity</h4><p>I enjoy creative problem solving and coming up with new ideas for the problems I find.</p></div>
+        <div class="reveal strength"><h4>Execution</h4><p>I have the executional strength to turn those ideas into something real, like the tax filing agent on this site.</p></div>
+        <div class="reveal strength"><h4>Communication</h4><p>Strong interpersonal and language skills let me convey ideas clearly. I’m an expert in client and team relations.</p></div>
+        <div class="reveal strength"><h4>Operations &amp; supply chain</h4><p>I’m at home in the systems and numbers behind a business: data and statistical analysis, regressions and financial modeling. I adapt quickly to new software.</p></div>
+        <div class="reveal strength"><h4>AI beyond the surface</h4><p>I understand how LLMs actually work and how to prompt them well, with a functional grasp of API keys, MCP and RAG.</p></div>
+      </div>
+
+      <h3 class="reveal sublabel">Coursework</h3>
+      <div class="reveal chips coursework"><span>Designing &amp; Building AI Solutions</span><span>AI Strategy &amp; Applications</span><span>Managing Operations</span><span>Data Analytics &amp; Modeling</span><span>Innovation &amp; New Product Management</span></div>
+
+      <h3 class="reveal sublabel">Highlights</h3>
       <div class="reveal stats">
-        <div class="stat"><strong>10,000+</strong><span>class-member tax records transmitted to the IRS each year</span></div>
-        <div class="stat"><strong>100+ hours</strong><span>of client filing time saved with a due-date roadmap for all 50 state portals</span></div>
-        <div class="stat"><strong>FINRA SIE</strong><span>Securities Industry Essentials qualified, Sept. 2025</span></div>
+        <div class="stat stat-feature"><strong>FINRA SIE</strong><span>Securities Industry Essentials qualified, Sept. 2025</span></div>
+        <div class="stat"><strong>CSPO</strong><span>Certified Scrum Product Owner</span></div>
+        <div class="stat"><strong>3 AI builds</strong><span>A tax filing agent, a chatbot and this website, all on the tabs above</span></div>
       </div>
     </div>
   </section>
@@ -412,26 +442,36 @@
       <div class="reveal section-head"><span class="label">04 — Skills</span><h2 id="skills-h">Skills</h2></div>
       <div class="reveal legend" aria-hidden="true">
         <span><i class="l-tool"></i>Tools</span>
-        <span><i class="l-domain"></i>Finance &amp; reporting</span>
+        <span><i class="l-domain"></i>Finance, reporting &amp; analysis</span>
+        <span><i class="l-cust"></i>Customer &amp; product</span>
         <span><i class="l-other"></i>Language, credentials &amp; creative</span>
       </div>
       <div class="reveal tags">
         <div class="tag t-tool">SQL (joins, aggregations, subqueries)</div>
         <div class="tag t-tool">Excel (pivot tables, VLOOKUP)</div>
         <div class="tag t-tool">JIRA</div>
-        <div class="tag t-tool">R (RStudio)</div>
-        <div class="tag t-tool">AI tools (tax-filing agent, this website)</div>
+        <div class="tag t-tool">RStudio</div>
+        <div class="tag t-tool">AI tools (tax-filing agent, chatbot, this website)</div>
         <div class="tag t-tool">OneSource</div>
         <div class="tag t-tool">UltraTax</div>
+        <div class="tag t-domain">Data analysis</div>
+        <div class="tag t-domain">Statistical analysis</div>
+        <div class="tag t-domain">Regressions</div>
+        <div class="tag t-domain">Financial modeling</div>
         <div class="tag t-domain">Tax disbursements</div>
         <div class="tag t-domain">Wage reporting (EFW2, ICESA)</div>
         <div class="tag t-domain">Escheatment reconciliation</div>
         <div class="tag t-domain">Billing &amp; invoicing</div>
-        <div class="tag t-domain">Consultative sales</div>
-        <div class="tag t-other">Advanced Spanish</div>
+        <div class="tag t-cust">Assessing customer pain points</div>
+        <div class="tag t-cust">Customer relations</div>
+        <div class="tag t-cust">Creative problem solving</div>
+        <div class="tag t-cust">Consultative sales</div>
+        <div class="tag t-other">Certified Scrum Product Owner (CSPO)</div>
         <div class="tag t-other">FINRA SIE qualified</div>
-        <div class="tag t-other">Music production (Logic Pro, Ableton)</div>
-        <div class="tag t-other">Mixing &amp; mastering</div>
+        <div class="tag t-other">Advanced Spanish</div>
+        <div class="tag t-other">Music production (Logic Pro)</div>
+        <div class="tag t-other">Ableton</div>
+        <div class="tag t-other">Audio mixing &amp; mastering</div>
       </div>
     </div>
   </section>
@@ -442,7 +482,7 @@
         <span class="ring r1" aria-hidden="true"></span>
         <span class="ring r2" aria-hidden="true"></span>
         <div class="reveal section-head"><span class="label">05 — Contact</span><h2 id="contact-h">Let’s talk</h2></div>
-        <p class="reveal pitch">Hiring for a product management role? I’d be glad to talk.</p>
+        <p class="reveal pitch">Hiring an intern in product, operations, supply chain or strategy? I’d be glad to talk.</p>
         <div class="reveal contact-cards">
           <a class="contact-card" href="mailto:mal454@cornell.edu">
             <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></span>
