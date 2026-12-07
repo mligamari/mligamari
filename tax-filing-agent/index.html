@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tax Filing Agent | Michael Ligamari</title>
-<meta name="description" content="An AI agent that turns a W-2 spreadsheet into the exact EFW2 file a state wage-reporting portal accepts, then checks it field by field. Try it in your browser with synthetic data.">
+<meta name="description" content="An AI agent that turns a W-2 spreadsheet into the exact EFW2 or ICESA file a state wage-reporting portal accepts, then checks it field by field. Try it in your browser with synthetic data.">
 <meta property="og:title" content="Tax Filing Agent | Michael Ligamari">
 <meta property="og:description" content="Spreadsheet in, state-ready wage file out, checked field by field. SSNs never sent to AI.">
 <meta name="theme-color" content="#ffffff">
@@ -158,8 +158,8 @@
               <span><strong>Virginia annual W-2 file</strong><small>EFW2 format with Virginia’s state record, for Virginia Tax’s Web Upload.</small></span></label>
             <label class="output"><input type="radio" name="output" value="ui">
               <span><strong>Virginia quarterly unemployment wage file <em class="tag">Provisional</em></strong><small>EFW2 format for the Virginia Employment Commission. Needs a Quarterly Wages sheet (the clean sample has one).</small></span></label>
-            <label class="output disabled"><input type="radio" name="output" value="icesa" disabled>
-              <span><strong>ICESA format <em class="tag soon">Coming next</em></strong><small>The other common state format. VEC’s ICESA sample is already analyzed; the writer is next on the roadmap.</small></span></label>
+            <label class="output"><input type="radio" name="output" value="icesa">
+              <span><strong>Virginia quarterly unemployment wage file, ICESA format <em class="tag">Provisional</em></strong><small>The same VEC report in ICESA, the other common state format: 275-character records, positions from the published ICESA layout and VEC’s sample. Needs a Quarterly Wages sheet.</small></span></label>
           </div>
           <div class="row">
             <label>Tax year <select id="year"></select></label>
@@ -209,12 +209,12 @@
         <div class="compare-row" role="row">
           <h3 role="rowheader">State formats</h3>
           <p role="cell" class="them">Generic EFW2 at best. States add their own records and rules.</p>
-          <p role="cell" class="us">State profiles built in: Virginia’s annual W-2 file with its state record, and the Virginia Employment Commission’s quarterly file, matched against VEC’s official sample.</p>
+          <p role="cell" class="us">State profiles built in: Virginia’s annual W-2 file with its state record, and the Virginia Employment Commission’s quarterly file in both EFW2 and ICESA format, matched against VEC’s official samples.</p>
         </div>
         <div class="compare-row" role="row">
           <h3 role="rowheader">Same answer every time</h3>
           <p role="cell" class="them">Ask twice, get two different files.</p>
-          <p role="cell" class="us">Same spreadsheet in, byte-for-byte the same file out, protected by more than 180 automated tests.</p>
+          <p role="cell" class="us">Same spreadsheet in, byte-for-byte the same file out, protected by more than 220 automated tests.</p>
         </div>
         <div class="compare-row" role="row">
           <h3 role="rowheader">Messy data</h3>
@@ -261,21 +261,20 @@
           <h3>Built</h3>
           <ul class="ticks">
             <li>Virginia annual W-2 file (EFW2), tax years 2025 and 2026</li>
-            <li>Virginia quarterly unemployment wage file (EFW2, VEC)</li>
+            <li>Virginia quarterly unemployment wage file for VEC, in EFW2 and ICESA format</li>
             <li>AI column mapper with an enforced privacy boundary, an audit log, and no-AI and local-model modes</li>
-            <li>Round-trip checker and more than 180 automated tests</li>
+            <li>Round-trip checkers and more than 220 automated tests</li>
           </ul>
         </div>
         <div class="col">
           <h3>Next</h3>
           <ul class="ticks next">
-            <li>ICESA format, starting with Virginia’s quarterly file</li>
             <li>More states. North Carolina is the next candidate from the 51-jurisdiction survey</li>
           </ul>
           <h3>Limits, stated plainly</h3>
           <ul class="ticks limits">
             <li>Portfolio project: synthetic data only, and nothing is filed with any agency</li>
-            <li>The quarterly file’s totals record follows VEC’s sample; one field’s meaning is inferred</li>
+            <li>VEC publishes sample files but no field definitions, so a few fields in the quarterly files are inferred and marked as such</li>
             <li>This page uses the offline mapping rules. The Claude mode runs on your own computer with your own API key, so no key is ever put in a web page</li>
           </ul>
         </div>
