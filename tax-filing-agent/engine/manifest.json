@@ -1,0 +1,38 @@
+{
+  "built": "tax-filing-agent/tools/build_engine.py",
+  "source": {
+    "repository": "https://github.com/mligamari/Tax-Filing-Agent",
+    "commit": "5e22c2ab97093ecee3f5476886fb3f7e237c8155",
+    "description": "local integration: main + PR4 (not pushed)",
+    "parents": [
+      "3f0ab17a51e83bf6e7a04836714746aab802bd98",
+      "b9e4bbed3ec371e7e272a995e199114ce7e9df69"
+    ],
+    "note": "main at 3f0ab17 (through PR #6) merged locally with PR #4 at b9e4bbe (adds taxfiling/demo/app.py); README conflict resolved to main's"
+  },
+  "pyodide": "0.29.5",
+  "wheels": {
+    "openpyxl-3.1.5-py2.py3-none-any.whl": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2",
+    "et_xmlfile-2.0.0-py3-none-any.whl": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa"
+  },
+  "bundle": {
+    "file": "engine/taxfiling-web.zip",
+    "sha256": "a2628bbd758527dde9459aa4696814cf8bc1c7e1a04087b01485079f196287ab",
+    "files": 242
+  },
+  "samples": {
+    "w2_2025_va_synthetic.xlsx": {
+      "sha256": "09baaa3e407edf737596b28a7777b21efc2b590cd30343b9fa435411cf11e795",
+      "from": "examples/va_2025/w2_2025_va_synthetic.xlsx (unchanged)"
+    },
+    "payroll_export_2025_va_messy.xlsx": {
+      "sha256": "d09ea659b0a5920675a53ab9aded5f142345c82377cc9cd55be0a03104f7f0a9",
+      "from": "examples/va_2025_messy/w2_2025_va_messy.xlsx",
+      "changes": [
+        "employee 00005: SSN now starts with 0 (stored as a number, so Excel shows 8 digits)",
+        "employee 00027: SSN now starts with 0 (stored as a number, so Excel shows 8 digits)",
+        "employee 00041: lives in Boston, MA 02134 (stored as the number 2134)"
+      ]
+    }
+  }
+}

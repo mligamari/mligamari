@@ -23,6 +23,9 @@
     --cloud: #f5f5f5;
     --paper: #ffffff;
     --nav-h: 52px;
+    --sub-h: 40px;
+    --nav-gap: 8px;
+    --nav-total: calc(var(--nav-h) + var(--nav-gap) + var(--sub-h));
     --sans: "Helvetica Neue", Helvetica, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
     --serif: "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -62,33 +65,36 @@
     filter: blur(1.5px) saturate(1.15); opacity: 0.85;
   }
 
-  /* ---------- Floating nav ---------- */
-  .nav { position: sticky; top: 12px; z-index: 50; padding: 0 12px; pointer-events: none; }
-  .nav-bar {
+  /* ---------- Floating nav: site tabs, then this page's sections ---------- */
+  .nav { position: sticky; top: 12px; z-index: 50; padding: 0 12px; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: var(--nav-gap); }
+  .nav-bar, .subnav-bar {
     pointer-events: auto;
-    width: fit-content; max-width: 100%; margin: 0 auto; height: var(--nav-h);
-    display: flex; align-items: center; gap: 14px; padding: 0 8px 0 16px;
+    width: fit-content; max-width: 100%;
+    display: flex; align-items: center;
     background: rgba(245, 245, 245, 0.78);
     backdrop-filter: saturate(160%) blur(16px);
     -webkit-backdrop-filter: saturate(160%) blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.7);
-    border-radius: 16px;
-    box-shadow: 0 0 48px rgba(0, 0, 0, 0.1);
   }
+  .nav-bar { height: var(--nav-h); gap: 14px; padding: 0 8px 0 16px; border-radius: 16px; box-shadow: 0 0 48px rgba(0, 0, 0, 0.1); }
+  .subnav-bar { height: var(--sub-h); padding: 0 6px; border-radius: 13px; box-shadow: 0 0 32px rgba(0, 0, 0, 0.07); }
   .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 1.05rem; letter-spacing: -0.02em; white-space: nowrap; }
   .brand-mark { width: 20px; height: 20px; border-radius: 50%; background: var(--iris); -webkit-mask: radial-gradient(farthest-side, transparent 45%, #000 47%); mask: radial-gradient(farthest-side, transparent 45%, #000 47%); }
   .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
   .nav ul::-webkit-scrollbar { display: none; }
-  .nav a.link {
-    display: block; padding: 7px 12px; border-radius: 10px;
-    color: var(--gray); text-decoration: none; font-size: 0.88rem; white-space: nowrap;
+  .nav a.tab, .nav a.link {
+    display: block; border-radius: 10px;
+    color: var(--gray); text-decoration: none; white-space: nowrap;
     transition: color 0.2s, background 0.2s;
   }
-  .nav a.link:hover { color: var(--ink); }
-  .nav a.link.active { color: var(--ink); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+  .nav a.tab { padding: 7px 12px; font-size: 0.88rem; }
+  .nav a.link { padding: 5px 11px; font-size: 0.82rem; border-radius: 9px; }
+  .nav a.tab:hover, .nav a.link:hover { color: var(--ink); }
+  .nav a.tab.active, .nav a.link.active { color: var(--ink); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+  .nav .ext { font-size: 0.8em; }
 
   /* ---------- Hero ---------- */
-  .hero { position: relative; overflow: hidden; margin-top: calc(-1 * (var(--nav-h) + 12px)); padding: calc(var(--nav-h) + 96px) 0 72px; text-align: center; }
+  .hero { position: relative; overflow: hidden; margin-top: calc(-1 * (var(--nav-total) + 12px)); padding: calc(var(--nav-total) + 96px) 0 72px; text-align: center; }
   .hero .r1 { width: 640px; height: 640px; left: -380px; top: 120px; --w: 30px; transform: rotate(-18deg); }
   .hero .r2 { width: 460px; height: 460px; right: -250px; top: -150px; --w: 22px; transform: rotate(40deg); opacity: 0.7; }
   .hero .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
@@ -132,7 +138,7 @@
   .strip .org { font-size: 1.05rem; letter-spacing: -0.01em; color: #4a4f50; white-space: nowrap; }
 
   /* ---------- Sections ---------- */
-  section { scroll-margin-top: calc(var(--nav-h) + 28px); }
+  section { scroll-margin-top: calc(var(--nav-total) + 28px); }
   .section { padding: 104px 0; }
   .section-head { margin-bottom: 40px; }
   h2 { font-weight: 400; font-size: clamp(2rem, 4.6vw, 3rem); line-height: 1.08; letter-spacing: -0.04em; margin: 14px 0 0; }
@@ -226,8 +232,12 @@
     .job { grid-template-columns: 1fr; gap: 16px; }
     .stats { grid-template-columns: 1fr; }
   }
+  @media (max-width: 720px) {
+    :root { --sub-h: 0px; --nav-gap: 0px; }
+    .subnav-bar { display: none; }
+  }
   @media (max-width: 640px) {
-    .hero { padding: calc(var(--nav-h) + 64px) 0 56px; }
+    .hero { padding: calc(var(--nav-total) + 64px) 0 56px; }
     .hero .r1 { width: 420px; height: 420px; left: -340px; top: 470px; --w: 22px; }
     .hero .r2 { width: 300px; height: 300px; right: -220px; top: -190px; --w: 16px; }
     .section { padding: 72px 0; }
@@ -240,28 +250,35 @@
     .tags { gap: 8px; }
     .tag { padding: 8px 12px; font-size: 0.88rem; gap: 8px; }
   }
-  @media (max-width: 440px) {
+  @media (max-width: 560px) {
     .brand { display: none; }
     .nav-bar { padding: 0 4px; }
     .nav ul { gap: 0; }
-    .nav a.link { padding: 7px 8px; font-size: 0.84rem; }
+    .nav a.tab { padding: 7px 9px; font-size: 0.85rem; }
   }
   @media (max-width: 360px) {
     .nav { padding: 0 6px; }
     .nav-bar { padding: 0 4px; }
-    .nav a.link { padding: 7px 5px; font-size: 0.79rem; }
+    .nav a.tab { padding: 7px 6px; font-size: 0.8rem; }
   }
 </style>
 </head>
 <body>
 <a class="skip" href="#about">Skip to content</a>
 
-<nav class="nav" aria-label="Primary">
-  <div class="nav-bar">
+<div class="nav">
+  <nav class="nav-bar" aria-label="Site">
     <a class="brand" href="#top" aria-label="Michael Ligamari, back to top">
       <span class="brand-mark" aria-hidden="true"></span>
       <span>Michael Ligamari</span>
     </a>
+    <ul>
+      <li><a class="tab active" href="./" aria-current="page">Home</a></li>
+      <li><a class="tab" href="tax-filing-agent/">Tax Filing Agent</a></li>
+      <li><a class="tab" href="https://orbit-chatbot-henna.vercel.app" target="_blank" rel="noopener">Chatbot <span class="ext" aria-hidden="true">↗</span></a></li>
+    </ul>
+  </nav>
+  <nav class="subnav-bar" aria-label="On this page">
     <ul>
       <li><a class="link" href="#about">About</a></li>
       <li><a class="link" href="#experience">Experience</a></li>
@@ -269,8 +286,8 @@
       <li><a class="link" href="#skills">Skills</a></li>
       <li><a class="link" href="#contact">Contact</a></li>
     </ul>
-  </div>
-</nav>
+  </nav>
+</div>
 
 <header class="hero" id="top">
   <span class="ring r1" aria-hidden="true"></span>
