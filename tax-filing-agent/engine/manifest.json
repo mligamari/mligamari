@@ -2,13 +2,12 @@
   "built": "tax-filing-agent/tools/build_engine.py",
   "source": {
     "repository": "https://github.com/mligamari/Tax-Filing-Agent",
-    "commit": "5e22c2ab97093ecee3f5476886fb3f7e237c8155",
-    "description": "local integration: main + PR4 (not pushed)",
+    "commit": "73317732d5c65ed3e5f0f72f63f7c6290b2a88d4",
+    "description": "README: reflow the demo paragraph",
     "parents": [
-      "3f0ab17a51e83bf6e7a04836714746aab802bd98",
-      "b9e4bbed3ec371e7e272a995e199114ce7e9df69"
+      "0d6936e4f33a5a6e9ea2eac56efedadcb8c49d3a"
     ],
-    "note": "main at 3f0ab17 (through PR #6) merged locally with PR #4 at b9e4bbe (adds taxfiling/demo/app.py); README conflict resolved to main's"
+    "note": "Tax-Filing-Agent branch claude/project-thread-vbpeef (PR #8: ICESA writer and checker), which includes main through PR #6 and the demo app from PR #4"
   },
   "pyodide": "0.29.5",
   "wheels": {
@@ -17,8 +16,8 @@
   },
   "bundle": {
     "file": "engine/taxfiling-web.zip",
-    "sha256": "a2628bbd758527dde9459aa4696814cf8bc1c7e1a04087b01485079f196287ab",
-    "files": 242
+    "sha256": "e410725e7312cce1770f068388954f38cf49c7ac9050d3a9302a072e5918db0d",
+    "files": 245
   },
   "samples": {
     "w2_2025_va_synthetic.xlsx": {

@@ -27,8 +27,8 @@ python tax-filing-agent/tools/build_engine.py --repo ../Tax-Filing-Agent \
 ```
 
 The checkout must contain `taxfiling/demo/app.py`, the demo app from Tax-Filing-Agent pull
-request #4. Until that is merged, build from a local merge of main and that branch, and say so
-in `--note`. The build is reproducible: the same inputs give the same bytes.
+request #4, and for the ICESA option, the ICESA writer from pull request #8 (which includes #4).
+Until those are merged, build from that branch and say so in `--note`. The build is reproducible: the same inputs give the same bytes.
 
 To move to a newer Pyodide, change `PYODIDE_VERSION` in both `agent.js` and `build_engine.py`.
 

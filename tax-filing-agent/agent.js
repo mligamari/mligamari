@@ -241,7 +241,7 @@ function chosenOutput() {
 }
 
 function outputChanged() {
-  $("quarter-label").classList.toggle("hidden", chosenOutput() !== "ui");
+  $("quarter-label").classList.toggle("hidden", !["ui", "icesa"].includes(chosenOutput()));
   refreshBuild();
 }
 
@@ -286,7 +286,8 @@ async function build() {
 const TOTALS = { total_box1_wages: "Box 1 wages", state_wages: "Virginia wages", state_tax: "Virginia tax withheld",
   ui_total_wages: "Total wages this quarter", ui_taxable_wages: "Taxable wages this quarter" };
 const RECORDS = { RA: "submitter", RE: "employer", RW: "employee, federal", RS: "employee, state", RT: "totals", RF: "end of file",
-  RO: "employee, optional", RU: "totals, optional" };
+  RO: "employee, optional", RU: "totals, optional",
+  A: "submitter", B: "basic information", E: "employer", S: "employee", T: "employer totals and tax due", F: "end of file" };
 
 // The writer's notes, grouped by what the agent did about them.
 const FIX_GROUPS = [
