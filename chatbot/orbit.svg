@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="t">
+  <title id="t">Orbit, a glass orb with a ring and a friendly face</title>
+  <defs>
+    <radialGradient id="shell" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#f3f2ff"/>
+      <stop offset="0.8" stop-color="#d9d5ff"/>
+      <stop offset="1" stop-color="#bcb6ff"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#adfcf9"/>
+      <stop offset="0.22" stop-color="#ffffff"/>
+      <stop offset="0.42" stop-color="#bcb6ff"/>
+      <stop offset="0.6" stop-color="#7353ba"/>
+      <stop offset="0.8" stop-color="#1a5e63"/>
+      <stop offset="1" stop-color="#adfcf9"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2224"/>
+      <stop offset="1" stop-color="#0d1112"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#0d1112" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#0d1112" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="back"><rect x="0" y="0" width="240" height="156"/></clipPath>
+    <clipPath id="front"><rect x="0" y="156" width="240" height="84"/></clipPath>
+  </defs>
+  <ellipse cx="120" cy="214" rx="62" ry="9" fill="url(#shadow)"/>
+  <!-- back half of the ring, behind the orb -->
+  <g transform="rotate(-10 120 156)" clip-path="url(#back)">
+    <ellipse cx="120" cy="156" rx="108" ry="26" fill="none" stroke="url(#ring)" stroke-width="9" opacity="0.75"/>
+  </g>
+  <!-- antenna -->
+  <line x1="120" y1="44" x2="120" y2="26" stroke="#1a5e63" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="120" cy="22" r="7" fill="#7353ba"/>
+  <circle cx="118" cy="20" r="2.2" fill="#ffffff" opacity="0.8"/>
+  <!-- orb -->
+  <circle cx="120" cy="120" r="76" fill="url(#shell)"/>
+  <circle cx="120" cy="120" r="76" fill="none" stroke="#7353ba" stroke-opacity="0.18" stroke-width="2"/>
+  <ellipse cx="92" cy="78" rx="22" ry="12" fill="#ffffff" opacity="0.85" transform="rotate(-28 92 78)"/>
+  <!-- face screen -->
+  <rect x="68" y="92" width="104" height="60" rx="30" fill="url(#visor)"/>
+  <rect x="68" y="92" width="104" height="60" rx="30" fill="none" stroke="#adfcf9" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="94" y="108" width="12" height="22" rx="6" fill="#adfcf9"/>
+  <rect x="134" y="108" width="12" height="22" rx="6" fill="#adfcf9"/>
+  <path d="M110 138 q10 7 20 0" fill="none" stroke="#adfcf9" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="84" cy="136" r="5" fill="#bcb6ff" opacity="0.55"/>
+  <circle cx="156" cy="136" r="5" fill="#bcb6ff" opacity="0.55"/>
+  <!-- front half of the ring, over the orb -->
+  <g transform="rotate(-10 120 156)" clip-path="url(#front)">
+    <ellipse cx="120" cy="156" rx="108" ry="26" fill="none" stroke="url(#ring)" stroke-width="9"/>
+  </g>
+</svg>
