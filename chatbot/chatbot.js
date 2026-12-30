@@ -32,6 +32,33 @@
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
   }
+  // Tables: a row with pipes followed by a |---|---| row. Returns the header's line, or -1.
+  function findTable(lines) {
+    for (var i = 0; i + 1 < lines.length; i++) {
+      if (lines[i].indexOf("|") >= 0 && lines[i + 1].indexOf("|") >= 0 &&
+          /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i + 1])) return i;
+    }
+    return -1;
+  }
+  function renderTable(lines) {
+    function cells(l) {
+      return l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (c) { return inline(escapeHtml(c.trim())); });
+    }
+    var head = cells(lines[0]);
+    var end = 2;
+    while (end < lines.length && lines[end].indexOf("|") >= 0) end++;
+    var html = '<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr>' +
+      head.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr></thead><tbody>";
+    lines.slice(2, end).forEach(function (l) {
+      var row = cells(l);
+      html += "<tr>" + head.map(function (_, i) { return "<td>" + (row[i] || "") + "</td>"; }).join("") + "</tr>";
+    });
+    html += "</tbody></table></div>";
+    if (end < lines.length) {
+      html += "<p>" + lines.slice(end).map(function (l) { return inline(escapeHtml(l)); }).join("<br>") + "</p>";
+    }
+    return html;
+  }
   function renderMarkdown(text) {
     var parts = text.split(/```/);
     var html = "";
@@ -46,7 +73,13 @@
         var block = blocks[b].trim();
         if (!block) continue;
         var lines = block.split("\n");
-        if (lines.every(function (l) { return /^\s*[-*•]\s+/.test(l); })) {
+        var tableAt = findTable(lines);
+        if (tableAt >= 0) {
+          if (tableAt > 0) {
+            html += "<p>" + lines.slice(0, tableAt).map(function (l) { return inline(escapeHtml(l)); }).join("<br>") + "</p>";
+          }
+          html += renderTable(lines.slice(tableAt));
+        } else if (lines.every(function (l) { return /^\s*[-*•]\s+/.test(l); })) {
           html += "<ul>" + lines.map(function (l) {
             return "<li>" + inline(escapeHtml(l.replace(/^\s*[-*•]\s+/, ""))) + "</li>";
           }).join("") + "</ul>";
