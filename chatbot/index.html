@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://orbit-chatbot-henna.vercel.app; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbit Chatbot | Michael Ligamari</title>
-<meta name="description" content="Orbit, an AI assistant Michael Ligamari built and deployed. Give it a business decision and see how product, supply chain, operations and finance weigh in, with numbers you can change.">
+<meta name="description" content="Orbit, an AI assistant Michael Ligamari built and deployed. Give it a product and an improvement, and see how product, supply chain, operations and finance weigh in, with numbers you can change.">
 <meta property="og:title" content="Orbit Chatbot | Michael Ligamari">
 <meta property="og:description" content="Chat with Orbit, an AI assistant built and deployed by Michael Ligamari.">
 <meta property="og:image" content="https://mligamari.github.io/mligamari/chatbot/orbit-card.png">
@@ -45,7 +45,7 @@
   <div class="wrap">
     <span class="label">Project · AI chatbot · Groq</span>
     <h1>Orbit</h1>
-    <p class="sub">An AI assistant I built and deployed. Bring it a business decision, or ask it anything.</p>
+    <p class="sub">An AI assistant I built and deployed. Bring it a product to improve, or ask it anything.</p>
     <div class="modes" role="tablist" aria-label="What to do with Orbit">
       <button type="button" class="mode" role="tab" id="tab-decision" aria-controls="panel-decision" aria-selected="true">Decision room</button>
       <button type="button" class="mode" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">Open chat</button>
@@ -60,20 +60,20 @@
         <div class="ask-head">
           <img class="ask-avatar" src="orbit.svg" alt="" width="72" height="72">
           <div>
-            <h2>One decision, every function at the table</h2>
-            <p>Name a company and a change it could make. Product, supply chain, operations and finance each weigh in, Orbit makes the call, and you can work out how to pay for it.</p>
+            <h2>Make a product better, and see if it’s worth it</h2>
+            <p>Name a product and one improvement. Product, supply chain, operations and finance each weigh in, Orbit makes the call, and you can work out how to pay for it.</p>
           </div>
         </div>
         <div class="fields">
-          <label class="field"><span>Company or product</span><input id="d-company" type="text" maxlength="120" autocomplete="off" placeholder="A meal-kit company"></label>
-          <label class="field"><span>Change it’s considering</span><input id="d-change" type="text" maxlength="300" autocomplete="off" placeholder="Offer next-day delivery"></label>
-          <button type="submit" class="btn btn-primary" id="d-submit">Run the meeting</button>
+          <label class="field"><span>Product</span><input id="d-product" type="text" maxlength="120" autocomplete="off" placeholder="A reusable water bottle"></label>
+          <label class="field"><span>Improvement</span><input id="d-change" type="text" maxlength="300" autocomplete="off" placeholder="Add a built-in filter"></label>
+          <button type="submit" class="btn btn-primary" id="d-submit">Review it</button>
         </div>
         <div class="examples" id="d-examples">
           <span class="label">Try one</span>
-          <button type="button" data-company="A meal-kit company" data-change="Offer next-day delivery">Meal kits: next-day delivery</button>
-          <button type="button" data-company="A city bike-share program" data-change="Replace half the bikes with e-bikes">Bike-share: add e-bikes</button>
-          <button type="button" data-company="A regional coffee roaster" data-change="Start a monthly subscription">Coffee roaster: subscription</button>
+          <button type="button" data-product="A meal-kit box" data-change="Deliver it the next day">Meal-kit box: next-day delivery</button>
+          <button type="button" data-product="Wireless earbuds" data-change="Make the battery last twice as long">Earbuds: longer battery life</button>
+          <button type="button" data-product="A budgeting app" data-change="Scan receipts with the phone camera">Budgeting app: receipt scanning</button>
         </div>
       </form>
 

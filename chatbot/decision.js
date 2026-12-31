@@ -1,4 +1,4 @@
-// Decision room: a visitor enters a company and a change. Orbit's server returns how four
+// Decision room: a visitor enters a product and an improvement. Orbit's server returns how four
 // functions see it, plus starting numbers. This page does the math, then asks the server for
 // a recommendation based on the results. Everything from the server is added as plain text.
 (function () {
@@ -18,12 +18,12 @@
   ];
 
   var $ = function (id) { return document.getElementById(id); };
-  var form = $("decision-form"), companyEl = $("d-company"), changeEl = $("d-change");
+  var form = $("decision-form"), productEl = $("d-product"), changeEl = $("d-change");
   var submitBtn = $("d-submit"), statusEl = $("d-status"), errorEl = $("d-error");
   var resultsEl = $("d-results"), viewsEl = $("d-views"), inputsEl = $("d-inputs");
   var outputsEl = $("d-outputs"), partsEl = $("d-parts"), assumptionsEl = $("d-assumptions"), callEl = $("d-call");
 
-  var state = null; // { company, change, views, unit, rec, recNumbers }
+  var state = null; // { product, change, views, unit, rec, recNumbers }
   var pending = null;
 
   function el(tag, className, text) {
@@ -57,7 +57,7 @@
   });
   if (location.hash === "#chat") showTab(tabs[1]);
   document.querySelector(".skip").addEventListener("click", function (e) {
-    if (!$("panel-decision").hidden) { e.preventDefault(); companyEl.focus(); }
+    if (!$("panel-decision").hidden) { e.preventDefault(); productEl.focus(); }
   });
 
   // ---------- Server ----------
@@ -102,35 +102,35 @@
   // ---------- Step 1: the four views ----------
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var missing = [companyEl, changeEl].filter(function (i) {
+    var missing = [productEl, changeEl].filter(function (i) {
       var bad = !i.value.trim();
       i.setAttribute("aria-invalid", bad ? "true" : "false");
       return bad;
     });
     if (missing.length) {
-      statusEl.textContent = "Enter a company and the change it’s considering.";
+      statusEl.textContent = "Enter a product and the improvement you want to make.";
       missing[0].focus();
       return;
     }
-    if (!submitBtn.disabled) analyze(companyEl.value.trim(), changeEl.value.trim());
+    if (!submitBtn.disabled) analyze(productEl.value.trim(), changeEl.value.trim());
   });
   $("d-examples").addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b || submitBtn.disabled) return;
-    companyEl.value = b.getAttribute("data-company");
+    productEl.value = b.getAttribute("data-product");
     changeEl.value = b.getAttribute("data-change");
     form.requestSubmit();
   });
 
-  function analyze(company, change) {
+  function analyze(product, change) {
     state = null;
     resultsEl.hidden = true;
     callEl.hidden = true;
     OrbitFundStep.hide();
     errorEl.hidden = true;
     setBusy("Hearing from product, supply chain, operations and finance…");
-    ask({ step: "analyze", company: company, change: change }).then(function (data) {
-      state = { company: company, change: change, views: data.views, components: data.components, unit: data.unit, rec: null, recNumbers: null };
+    ask({ step: "analyze", product: product, change: change }).then(function (data) {
+      state = { product: product, change: change, views: data.views, components: data.components, unit: data.unit, rec: null, recNumbers: null };
       renderViews();
       renderParts();
       renderInputs(data.numbers);
@@ -139,7 +139,7 @@
       resultsEl.hidden = false;
       recommend();
     }).catch(function (err) {
-      showError(err.message, function () { analyze(company, change); });
+      showError(err.message, function () { analyze(product, change); });
     });
   }
 
@@ -279,6 +279,16 @@
         out.added_cost_per_unit > 1e6 || out.added_fixed_cost_per_month > 1e10 || out.upfront_cost > 1e11) ok = false;
     return ok ? out : null;
   }
+  // Spells out where the monthly running cost comes from, using the lines under "What it takes".
+  function costWorking(n) {
+    var names = function (per) {
+      return state.components.filter(function (c) { return c.per === per && c.quantity * c.unit_cost > 0; }).map(function (c) { return c.name; }).join(", ");
+    };
+    var parts = [], unit = names("unit"), month = names("month");
+    if (unit) parts.push(n.units_per_month.toLocaleString("en-US") + " × " + money(n.added_cost_per_unit, true) + " per " + state.unit + " (" + unit + ")");
+    if (month) parts.push(money(n.added_fixed_cost_per_month) + " a month (" + month + ")");
+    return parts.length ? "From “What it takes”: " + parts.join(", plus ") + "." : "No running costs under “What it takes”.";
+  }
   function updateMath() {
     updateParts();
     var n = readNumbers();
@@ -290,7 +300,7 @@
           : r.monthly < 0 ? "It loses " + money(-r.monthly) + " a month, so it never earns back the cost to build it." : "It only breaks even, so it never earns back the cost to build it.");
     var rows = [
       ["Extra sales a month", r && money(sales), r && sales < 0],
-      ["Running costs a month", r && money(costs), false],
+      ["Running costs a month", r && money(costs), false, r && costWorking(n)],
       ["Extra profit a month", r && money(r.monthly), r && r.monthly < 0],
       ["One-time cost to build", r && money(n.upfront_cost), false],
       ["Volume needed to break even", r && (r.breakEven === null ? "No volume is enough" : Math.ceil(r.breakEven).toLocaleString("en-US") + " a month"), r && r.breakEven === null],
@@ -300,6 +310,7 @@
       var d = el("div");
       d.appendChild(el("dt", "", row[0]));
       d.appendChild(el("dd", row[2] ? "loss" : "", r ? row[1] : "–"));
+      if (row[3]) d.appendChild(el("dd", "working", row[3]));
       outputsEl.appendChild(d);
     });
     if (state.rec) {
@@ -315,7 +326,7 @@
     errorEl.hidden = true;
     setBusy("Weighing the tradeoffs…");
     var current = state;
-    ask({ step: "recommend", company: state.company, change: state.change, views: state.views, unit: state.unit, numbers: n,
+    ask({ step: "recommend", product: state.product, change: state.change, views: state.views, unit: state.unit, numbers: n,
       components: state.components.map(function (c) { return { name: c.name, step: c.step, per: c.per, quantity: c.quantity, measure: c.measure, unit_cost: c.unit_cost }; }) }).then(function (rec) {
       if (state !== current) return;
       state.rec = rec;
@@ -378,8 +389,8 @@
   function discussInChat() {
     var r = state.rec, f = finance(state.recNumbers);
     var context = [
-      "We just ran a leadership meeting on a business decision. Use it as context for my next questions.",
-      "Company: " + state.company + ". Change: " + state.change + ".",
+      "We just reviewed an improvement to a product. Use it as context for my next questions.",
+      "Product: " + state.product + ". Improvement: " + state.change + ".",
       FUNCTIONS.map(function (x) { var v = state.views[x[0]]; return x[1] + " (" + STANCE[v.stance] + "): " + v.headline + " Needs: " + v.needs; }).join("\n"),
       "Costs, which are assumptions: " + state.components.map(function (c) { return c.name + " (" + STEPS[c.step] + ") " + money(c.quantity * c.unit_cost, true) + " " + perText(c.per); }).join("; ") + ".",
       "Results at those assumptions: added profit per month " + money(f.monthly) + ", first year " + money(f.firstYear) + ", payback: " + paybackText(f.payback) + ".",
@@ -390,7 +401,7 @@
     showTab(tabs[1]);
     document.dispatchEvent(new CustomEvent("orbit:discuss", { detail: {
       context: context,
-      opener: "I have the meeting on “" + state.change + "” in front of me. My call was **" + VERDICT[r.verdict] + "**. What would you like to dig into?",
+      opener: "I have the review of “" + state.change + "” in front of me. My call was **" + VERDICT[r.verdict] + "**. What would you like to dig into?",
     } }));
     $("panel-chat").scrollIntoView({ block: "center" });
   }
