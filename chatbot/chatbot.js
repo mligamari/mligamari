@@ -186,7 +186,7 @@
     input.focus();
   });
 
-  // The decision room hands its result over so the visitor can ask follow-up questions.
+  // The product planner hands its result over so the visitor can ask follow-up questions.
   document.addEventListener("orbit:discuss", function (e) {
     newChatBtn.click();
     statusEl.textContent = "";
