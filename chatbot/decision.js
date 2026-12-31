@@ -128,10 +128,9 @@
     setBusy("Hearing from product, supply chain, operations and finance…");
     ask({ step: "analyze", product: product, change: change }).then(function (data) {
       state = { product: product, change: change, views: data.views, components: data.components, unit: data.unit, rec: null, recNumbers: null };
-      renderViews();
       renderParts();
       renderInputs(data.numbers);
-      assumptionsEl.textContent = "The AI guessed these amounts, so change any that look off. " + data.assumptions.join(" ");
+      assumptionsEl.textContent = "The AI guessed these amounts, so change any that look off. " + data.assumptions.map(sentence).join(" ");
       resultsEl.hidden = false;
       recommend();
     }).catch(function (err) {
@@ -139,13 +138,22 @@
     });
   }
 
+  function sentence(t) { return /[.!?…]$/.test(t) ? t : t + "."; }
+  // Finance's line comes from the math, so it always matches the numbers on the page.
+  function financeView(n) {
+    var r = finance(n), stance, line;
+    if (r.monthly <= 0) { stance = "oppose"; line = r.monthly < 0 ? "It loses " + money(-r.monthly) + " a month." : "It only breaks even."; }
+    else if (r.payback > 12) { stance = "concerned"; line = "It takes " + paybackText(r.payback) + " to earn back the cost."; }
+    else { stance = "support"; line = "It adds " + money(r.monthly) + " a month and pays back within a year."; }
+    return { stance: stance, headline: line, points: [line], needs: state.views.finance.needs };
+  }
   function renderViews() {
     viewsEl.textContent = "";
     FUNCTIONS.forEach(function (f) {
       var v = state.views[f[0]];
       var li = el("li", "view");
       li.appendChild(el("span", "view-name", f[1]));
-      li.appendChild(el("span", "view-line", v.headline));
+      li.appendChild(el("span", "view-line", sentence(v.headline)));
       li.appendChild(el("span", "badge " + v.stance, STANCE[v.stance]));
       viewsEl.appendChild(li);
     });
@@ -278,6 +286,8 @@
     $("d-plain").textContent = !r ? "Fill in every number to see the answer."
       : "At " + n.units_per_month.toLocaleString("en-US") + " a month, it brings in " + money(sales) + " and costs " + money(costs) + " to run (" +
         n.units_per_month.toLocaleString("en-US") + " × " + money(n.added_cost_per_unit, true) + " per " + state.unit + ", plus " + money(n.added_fixed_cost_per_month) + " a month).";
+    if (n) state.views.finance = financeView(n);
+    renderViews();
     keyEl.textContent = "";
     [
       ["Cost to build", r && money(n.upfront_cost), false],
@@ -322,7 +332,7 @@
     var r = state.rec;
     callEl.textContent = "";
     callEl.appendChild(el("span", "badge " + r.verdict, VERDICT[r.verdict]));
-    callEl.appendChild(el("h2", "", r.summary));
+    callEl.appendChild(el("h2", "", sentence(r.summary)));
     var reasons = $("d-reasons");
     reasons.textContent = "";
     reasons.appendChild(block("The main conflict", el("p", "", r.tension.explanation)));
