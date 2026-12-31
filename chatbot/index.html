@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://orbit-chatbot-henna.vercel.app; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbit Chatbot | Michael Ligamari</title>
-<meta name="description" content="Orbit, an AI assistant Michael Ligamari built and deployed. Give it a business decision and see how product, supply chain, operations and finance weigh in, with numbers you can change.">
+<meta name="description" content="Orbit, an AI chatbot Michael Ligamari built and deployed: a plain web front end and a small server on Vercel that keeps the Groq API key off the page.">
 <meta property="og:title" content="Orbit Chatbot | Michael Ligamari">
 <meta property="og:description" content="Chat with Orbit, an AI assistant built and deployed by Michael Ligamari.">
 <meta property="og:image" content="https://mligamari.github.io/mligamari/chatbot/orbit-card.png">
@@ -17,7 +17,6 @@
 <link rel="icon" href="orbit.svg" type="image/svg+xml">
 <link rel="stylesheet" href="chatbot.css">
 <script src="chatbot.js" defer></script>
-<script src="decision.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#composer-input">Skip to message box</a>
@@ -42,59 +41,12 @@
   <div class="wrap">
     <span class="label">Project · AI chatbot · Groq</span>
     <h1>Orbit</h1>
-    <p class="sub">An AI assistant I built and deployed. Bring it a business decision, or ask it anything.</p>
-    <div class="modes" role="tablist" aria-label="What to do with Orbit">
-      <button type="button" class="mode" role="tab" id="tab-decision" aria-controls="panel-decision" aria-selected="true">Decision room</button>
-      <button type="button" class="mode" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">Open chat</button>
-    </div>
+    <p class="sub">An AI assistant I built and deployed. Ask it anything.</p>
   </div>
 </header>
 
 <main>
-  <section class="decision" id="panel-decision" role="tabpanel" aria-labelledby="tab-decision">
-    <div class="wrap">
-      <form class="card ask" id="decision-form" novalidate>
-        <div class="ask-head">
-          <img class="ask-avatar" src="orbit.svg" alt="" width="72" height="72">
-          <div>
-            <h2>One decision, every function at the table</h2>
-            <p>Name a company and a change it could make. Product, supply chain, operations and finance each weigh in, then Orbit makes the call.</p>
-          </div>
-        </div>
-        <div class="fields">
-          <label class="field"><span>Company or product</span><input id="d-company" type="text" maxlength="120" autocomplete="off" placeholder="A meal-kit company"></label>
-          <label class="field"><span>Change it’s considering</span><input id="d-change" type="text" maxlength="300" autocomplete="off" placeholder="Offer next-day delivery"></label>
-          <button type="submit" class="btn btn-primary" id="d-submit">Run the meeting</button>
-        </div>
-        <div class="examples" id="d-examples">
-          <span class="label">Try one</span>
-          <button type="button" data-company="A meal-kit company" data-change="Offer next-day delivery">Meal kits: next-day delivery</button>
-          <button type="button" data-company="A city bike-share program" data-change="Replace half the bikes with e-bikes">Bike-share: add e-bikes</button>
-          <button type="button" data-company="A regional coffee roaster" data-change="Start a monthly subscription">Coffee roaster: subscription</button>
-        </div>
-      </form>
-
-      <div id="d-results" hidden>
-        <div class="views" id="d-views"></div>
-
-        <section class="card numbers" aria-labelledby="numbers-h">
-          <h2 id="numbers-h">Change the numbers</h2>
-          <p class="muted">These starting numbers are rough guesses from the AI, not research. Put in your own. Plain code does the math, not AI.</p>
-          <div class="numbers-grid">
-            <div class="inputs" id="d-inputs"></div>
-            <dl class="outputs" id="d-outputs" aria-live="polite"></dl>
-          </div>
-          <ul class="assumptions" id="d-assumptions"></ul>
-        </section>
-      </div>
-
-      <p class="d-status" id="d-status" role="status" aria-live="polite"></p>
-      <div class="d-error" id="d-error" role="alert" hidden></div>
-      <section class="card call" id="d-call" aria-labelledby="call-h" hidden></section>
-    </div>
-  </section>
-
-  <section class="chat-section" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+  <section class="chat-section" aria-label="Chat with Orbit">
     <div class="wrap">
       <div class="shell">
         <aside class="scene">
@@ -136,11 +88,9 @@
           </form>
         </div>
       </div>
+      <p class="note">Replies come from an open-weight AI model running on Groq, through a small server I deployed on Vercel so the API key never reaches your browser. AI can make mistakes. <a href="https://github.com/mligamari/orbit-chatbot" target="_blank" rel="noopener">Code on GitHub ↗</a></p>
     </div>
   </section>
-  <div class="wrap">
-      <p class="note">Replies come from an open-weight AI model running on Groq, through a small server I deployed on Vercel so the API key never reaches your browser. AI can make mistakes, so check anything important. <a href="https://github.com/mligamari/orbit-chatbot" target="_blank" rel="noopener">Code on GitHub ↗</a></p>
-  </div>
 </main>
 
 <footer>
