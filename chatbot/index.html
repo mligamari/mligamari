@@ -17,6 +17,7 @@
 <link rel="icon" href="orbit.svg" type="image/svg+xml">
 <link rel="stylesheet" href="chatbot.css">
 <script src="chatbot.js" defer></script>
+<script src="valuation.js" defer></script>
 <script src="funding.js" defer></script>
 <script src="fund-step.js" defer></script>
 <script src="decision.js" defer></script>
@@ -105,7 +106,7 @@
         <p class="muted">Say which stocks the company could sell. Plain code finds a mix that covers the budget after tax.</p>
 
         <form class="fund-ask" id="f-form" novalidate>
-          <label class="field"><span>Stocks to sell</span><textarea id="f-query" rows="2" maxlength="600" placeholder="400 shares of ACME bought at $60, now $150 and looking expensive. 600 of BOLT bought at $95, now $70, keep most of it."></textarea></label>
+          <label class="field"><span>Stocks to sell</span><textarea id="f-query" rows="2" maxlength="600" placeholder="400 shares of ACME bought at $60, now $150 and looking overpriced. 600 of BOLT bought at $95, now $70, keep most of it."></textarea></label>
           <div class="fund-buttons">
             <button type="submit" class="btn btn-primary" id="f-read">Fill in the table</button>
             <button type="button" class="small-btn" id="f-sample">Use a made-up portfolio</button>
@@ -117,6 +118,13 @@
           <div class="rows" id="f-rows"></div>
           <button type="button" class="small-btn" id="f-add">+ Add a stock</button>
 
+          <div class="checks">
+            <h3>Is each stock over- or underpriced?</h3>
+            <p class="muted">Two checks estimate a fair value: what similar companies sell for, and what five more years of earnings are worth today. Look the numbers up on any stock quote page.</p>
+            <div id="f-checks"></div>
+            <label class="field wanted"><span>Yearly return you’d want (%)</span><input id="f-wanted" type="number" min="1" max="50" step="any" value="10" inputmode="decimal"></label>
+          </div>
+
           <div class="fund-settings">
             <label class="field"><span>Cash needed after tax</span><span class="money usd"><input id="f-budget" type="number" min="1" max="100000000000" step="any" inputmode="decimal"></span></label>
             <label class="field"><span>Tax rate on net gains (%)</span><input id="f-rate" type="number" min="0" max="60" step="any" value="21" inputmode="decimal"></label>
@@ -125,7 +133,7 @@
               <div class="goal-options">
                 <label><input type="radio" name="goal" value="0"><span>Lowest tax</span></label>
                 <label><input type="radio" name="goal" value="0.5" checked><span>Balance both</span></label>
-                <label><input type="radio" name="goal" value="1"><span>My price views</span></label>
+                <label><input type="radio" name="goal" value="1"><span>Sell overpriced</span></label>
               </div>
             </fieldset>
           </div>
@@ -133,7 +141,7 @@
           <div id="f-result" aria-live="polite"></div>
 
           <ul class="assumptions">
-            <li>“Expensive” and “cheap” are your opinion. Nothing here predicts where a price will go.</li>
+            <li>A stock within 15% of its fair value counts as fairly priced. Fair value is an estimate from the numbers you enter. It doesn’t predict where the price will go.</li>
             <li>The 21% default is the US federal corporate rate. State tax is left out.</li>
             <li>For a company, losses offset gains, and leftover losses can only be used against gains in other years.</li>
             <li>Buying back a stock within 30 days before or after selling it at a loss can cancel that loss for tax purposes.</li>

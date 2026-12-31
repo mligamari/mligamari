@@ -5,19 +5,22 @@
 
   var API_URL = "https://orbit-chatbot-henna.vercel.app/api/decision";
   var TIMEOUT_MS = 30000;
-  var VIEWS = [["expensive", "Expensive"], ["fair", "Fair"], ["cheap", "Cheap"]];
+  var VIEWS = [["auto", "Use the analysis"], ["expensive", "I say overpriced"], ["fair", "I say fair"], ["cheap", "I say underpriced"]];
   var COLUMNS = [["shares", "Shares held"], ["cost", "Price paid"], ["price", "Price now"]];
+  // What the over- or underpriced check needs for each stock: key, label, lowest, highest, unit.
+  var CHECKS = [["eps", "Earnings per share", -1e6, 1e6, "usd"], ["growth", "Yearly growth", -50, 100, "pct"], ["pe", "Similar firms’ P/E", 0.1, 1000, ""]];
+  var VERDICTS = { expensive: "Overpriced", fair: "Fairly priced", cheap: "Underpriced" };
   var SAMPLE = [
-    { ticker: "DEMO-A", shares: 400, cost: 60, price: 150, view: "expensive" },
-    { ticker: "DEMO-B", shares: 600, cost: 95, price: 70, view: "cheap" },
-    { ticker: "DEMO-C", shares: 500, cost: 80, price: 100, view: "fair" },
-    { ticker: "DEMO-D", shares: 300, cost: 130, price: 110, view: "fair" },
+    { ticker: "DEMO-A", shares: 400, cost: 60, price: 150, eps: 4, growth: 12, pe: 25 },
+    { ticker: "DEMO-B", shares: 600, cost: 95, price: 70, eps: 5, growth: 8, pe: 18 },
+    { ticker: "DEMO-C", shares: 500, cost: 80, price: 100, eps: 5, growth: 10, pe: 20 },
+    { ticker: "DEMO-D", shares: 300, cost: 130, price: 110, eps: 5.5, growth: 11, pe: 20 },
   ];
 
   var $ = function (id) { return document.getElementById(id); };
   var card = $("fund"), queryEl = $("f-query"), readBtn = $("f-read"), statusEl = $("f-status");
   var tableEl = $("f-table"), rowsEl = $("f-rows"), addBtn = $("f-add");
-  var budgetEl = $("f-budget"), rateEl = $("f-rate"), resultEl = $("f-result");
+  var budgetEl = $("f-budget"), rateEl = $("f-rate"), wantedEl = $("f-wanted"), checksEl = $("f-checks"), resultEl = $("f-result");
   var budgetTouched = false, last = "", request = 0;
 
   function el(tag, className, text) {
@@ -40,7 +43,7 @@
   function field(label, control, usd) {
     var l = el("label", "field");
     l.appendChild(el("span", "", label));
-    if (usd) { var m = el("span", "money usd"); m.appendChild(control); l.appendChild(m); } else l.appendChild(control);
+    if (usd) { var m = el("span", "money " + (usd === true ? "usd" : usd)); m.appendChild(control); l.appendChild(m); } else l.appendChild(control);
     return l;
   }
   function addRow(h) {
@@ -59,17 +62,66 @@
     var s = el("select");
     s.setAttribute("data-key", "view");
     VIEWS.forEach(function (v) { var o = el("option", "", v[1]); o.value = v[0]; s.appendChild(o); });
-    s.value = h.view || "fair";
-    row.appendChild(field("Price looks", s));
+    s.value = h.view || "auto";
+    row.appendChild(field("Over- or underpriced?", s));
     var x = el("button", "remove", "×");
     x.type = "button";
     x.setAttribute("aria-label", "Remove this stock");
-    x.addEventListener("click", function () { row.remove(); update(); addBtn.focus(); });
+    row.check = checkRow(h);
+    x.addEventListener("click", function () { row.check.box.remove(); row.remove(); update(); addBtn.focus(); });
     row.appendChild(x);
     rowsEl.appendChild(row);
     return t;
   }
+  // The matching row in the over- or underpriced section.
+  function checkRow(h) {
+    var c = { box: el("div", "check"), name: el("div", "check-name"), out: el("div", "check-out"), inputs: {} };
+    c.box.appendChild(c.name);
+    CHECKS.forEach(function (k) {
+      var i = el("input");
+      i.type = "number"; i.min = k[2]; i.max = k[3]; i.step = "any"; i.inputMode = "decimal";
+      i.value = h[k[0]] === undefined ? "" : h[k[0]];
+      c.inputs[k[0]] = i;
+      c.box.appendChild(field(k[1], i, k[4]));
+    });
+    c.box.appendChild(c.out);
+    checksEl.appendChild(c.box);
+    return c;
+  }
+  function percent(x) { return (x < 0 ? "−" : "") + Math.abs(Math.round(x * 100)) + "%"; }
+  function dollars(x) { return x < 100 ? "$" + x.toFixed(2) : money(x); }
+  // Shows the verdict for one stock and returns it, or null when it can't be worked out yet.
+  function checkPrice(c, h, wanted) {
+    c.name.textContent = h.ticker;
+    var n = {}, ok = true;
+    CHECKS.forEach(function (k) {
+      var i = c.inputs[k[0]];
+      n[k[0]] = i.valueAsNumber;
+      i.setAttribute("aria-label", h.ticker + ": " + k[1]);
+      if (!check(i, Number.isFinite(n[k[0]]) && n[k[0]] >= k[2] && n[k[0]] <= k[3])) ok = false;
+    });
+    var tell = function (kind, head, detail) {
+      c.out.className = "check-out " + kind;
+      c.out.textContent = "";
+      c.out.appendChild(el("strong", "", head));
+      c.out.appendChild(el("span", "", detail));
+      return null;
+    };
+    if (!ok || !(h.price > 0) || wanted === null) return tell("none", "Not checked yet", "Needs these three numbers and today’s price. Until then it counts as fairly priced.");
+    var v = OrbitValuation.value(h.price, n.eps, n.growth / 100, n.pe, wanted);
+    if (!v) return tell("none", "Can’t tell", "This check needs a company that makes a profit. It counts as fairly priced.");
+    var low = Math.min(v.peers, v.future), high = Math.max(v.peers, v.future);
+    var range = dollars(low) === dollars(high) ? dollars(low) : dollars(low) + " to " + dollars(high);
+    var gap = Math.round(Math.abs(v.gap) * 100);
+    var where = gap ? gap + "% " + (v.gap > 0 ? "above" : "below") + " fair value" : "right at fair value";
+    tell(v.verdict, v.split ? "Unclear" : VERDICTS[v.verdict],
+      (v.split ? "The two checks disagree. " : "") + "Fair value is " + range + ", so the price is " + where +
+      ". That price needs " + percent(v.implied) + " yearly growth, and you expect " + percent(n.growth / 100) + ".");
+    v.text = h.ticker + " " + (v.split ? "unclear" : VERDICTS[v.verdict].toLowerCase()) + " (" + where + ")";
+    return v;
+  }
   function fill(holdings) {
+    checksEl.textContent = "";
     rowsEl.textContent = "";
     holdings.forEach(addRow);
     tableEl.hidden = false;
@@ -79,6 +131,8 @@
   addBtn.addEventListener("click", function () { var t = addRow({}); update(); t.focus(); });
   budgetEl.addEventListener("input", function () { budgetTouched = true; update(); });
   rateEl.addEventListener("input", update);
+  wantedEl.addEventListener("input", update);
+  checksEl.addEventListener("input", update);
   Array.prototype.forEach.call(document.querySelectorAll('input[name="goal"]'), function (r) { r.addEventListener("change", update); });
 
   function check(input, good) {
@@ -87,7 +141,8 @@
     return good;
   }
   function read() {
-    var ok = true, holdings = [];
+    var ok = true, holdings = [], w = wantedEl.valueAsNumber;
+    var wanted = check(wantedEl, w >= 1 && w <= 50) ? w / 100 : null;
     Array.prototype.forEach.call(rowsEl.children, function (row) {
       var h = {};
       Array.prototype.forEach.call(row.querySelectorAll("[data-key]"), function (i) {
@@ -98,6 +153,11 @@
         if (!check(i, Number.isFinite(n) && n <= 1e9 && (key === "cost" ? n >= 0 : n > 0))) ok = false;
         h[key] = n;
       });
+      var v = checkPrice(row.check, h, wanted);
+      if (h.view === "auto") {
+        h.view = v ? v.verdict : "fair";
+        if (v) { h.keep = v.keep; h.text = v.text; }
+      } else h.text = h.ticker + " " + VERDICTS[h.view].toLowerCase() + " (the visitor's opinion)";
       holdings.push(h);
     });
     return ok && holdings.length ? holdings : null;
@@ -152,13 +212,14 @@
       ? money(losses) + " of losses offsets " + (losses >= gains ? "all " : "part of the ") + money(gains) + (losses >= gains ? " of gains. " : " in gains. ")
       : gains ? "There are no losses here to offset the gains. " : losses ? "These sales are all losses, so no tax is due. " : "";
     var versus = saved > 0 ? "Selling an equal slice of every stock would cost " + money(saved) + " more in tax."
-      : saved < 0 ? "Following your price views costs " + money(-saved) + " more in tax than selling an equal slice of every stock."
+      : saved < 0 ? "Selling overpriced stocks first costs " + money(-saved) + " more in tax than selling an equal slice of every stock."
       : "Selling an equal slice of every stock would cost the same tax.";
     box.appendChild(el("p", "compare", why + versus));
 
-    last = "Funding by selling stock, calculated by code (goal: " + ["lowest tax", "balance of tax and price views", "the visitor's price views"][goal * 2] + "): " +
+    last = "Funding by selling stock, calculated by code (goal: " + ["lowest tax", "balance of low tax and selling overpriced stocks", "sell overpriced stocks first"][goal * 2] + "): " +
       holdings.map(function (h, i) { return p.sold[i] ? count(p.sold[i]) + " of " + count(h.shares) + " " + h.ticker : null; }).filter(Boolean).join(", ") +
-      ". Raises " + money(t.proceeds) + ", tax " + money(t.tax) + ", keeps " + money(t.after) + ". Which stocks look expensive or cheap is the visitor's opinion.";
+      ". Raises " + money(t.proceeds) + ", tax " + money(t.tax) + ", keeps " + money(t.after) + ". Price check, an estimate from numbers the visitor typed: " +
+      (holdings.map(function (h) { return h.text; }).filter(Boolean).join(", ") || "not done") + ".";
   }
 
   // ---------- Reading a typed note ----------
@@ -189,6 +250,8 @@
       if (id !== request) return;
       if (!d.holdings.length) { say("Orbit couldn’t find any stocks in that. Name each one, or fill in the table yourself.", true); if (tableEl.hidden) fill([{}]); return; }
       if (d.budget) { budgetEl.value = d.budget; budgetTouched = true; }
+      // The server says "fair" when the note gives no opinion, so leave those to the analysis.
+      d.holdings.forEach(function (h) { if (h.view === "fair") h.view = "auto"; });
       fill(d.holdings);
       var missing = d.holdings.some(function (h) { return h.shares === null || h.cost === null || h.price === null; });
       say(missing ? "Orbit filled in what you typed. Add the missing numbers, because it won’t guess prices." : "Check that the table matches what you meant.");

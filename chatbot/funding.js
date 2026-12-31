@@ -2,7 +2,8 @@
 // Used by decision.js in the page and by tests in Node.
 //
 // Each holding: { ticker, shares, cost, price, view } where cost is the average price paid per
-// share and view is the visitor's own opinion: "expensive", "fair" or "cheap".
+// share and view is "expensive", "fair" or "cheap", from valuation.js or the visitor's own opinion.
+// An optional keep, from 0 (sell first) to 1 (hold on to it), says how far off the price is.
 //
 // Tax model (a US company selling stock it holds as an investment): gains and losses offset
 // each other, and only a net gain is taxed, at one flat rate. A net loss saves nothing this year.
@@ -39,7 +40,7 @@
   }
 
   // The best mix is a small linear program:
-  //   minimize  (1 - w) * tax  +  w * rate * (value sold, weighted by how cheap the visitor thinks it is)
+  //   minimize  (1 - w) * tax  +  w * rate * (value sold, weighted by how cheap it looks)
   //   so that   cash after tax = budget,  and  0 <= shares sold <= shares held
   // Unused losses get a tiny cost, so gains and losses balance out when nothing else decides.
   // Some best answer has at most two variables strictly between their limits, so checking every
@@ -51,7 +52,7 @@
     holdings.forEach(function (h, i) {
       a[i] = h.price;
       b[i] = h.price - h.cost;
-      c[i] = w * rate * VIEW_COST[h.view] * h.price + 1e-6 * h.price;
+      c[i] = w * rate * (h.keep === undefined ? VIEW_COST[h.view] : h.keep) * h.price + 1e-6 * h.price;
       cap[i] = h.shares;
     });
     a[pos] = -rate; b[pos] = -1; c[pos] = (1 - w) * rate; cap[pos] = Infinity;
