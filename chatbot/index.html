@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://orbit-chatbot-henna.vercel.app; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbit Chatbot | Michael Ligamari</title>
-<meta name="description" content="Orbit, an AI assistant Michael Ligamari built and deployed. Give it a product and an improvement, and see how product, supply chain, operations and finance weigh in, with numbers you can change.">
+<meta name="description" content="Orbit, an AI assistant Michael Ligamari built and deployed. Give it a product and an improvement to see what it would cost and which stock to sell to pay for it.">
 <meta property="og:title" content="Orbit Chatbot | Michael Ligamari">
 <meta property="og:description" content="Chat with Orbit, an AI assistant built and deployed by Michael Ligamari.">
 <meta property="og:image" content="https://mligamari.github.io/mligamari/chatbot/orbit-card.png">
@@ -17,10 +17,8 @@
 <link rel="icon" href="orbit.svg" type="image/svg+xml">
 <link rel="stylesheet" href="chatbot.css">
 <script src="chatbot.js" defer></script>
-<script src="valuation.js" defer></script>
 <script src="funding.js" defer></script>
-<script src="fund-step.js" defer></script>
-<script src="decision.js" defer></script>
+<script src="planner.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#composer-input">Skip to message box</a>
@@ -47,103 +45,61 @@
     <h1>Orbit</h1>
     <p class="sub">An AI assistant I built and deployed. Bring it a product to improve, or ask it anything.</p>
     <div class="modes" role="tablist" aria-label="What to do with Orbit">
-      <button type="button" class="mode" role="tab" id="tab-decision" aria-controls="panel-decision" aria-selected="true">Decision room</button>
+      <button type="button" class="mode" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="true">Product planner</button>
       <button type="button" class="mode" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">Open chat</button>
     </div>
   </div>
 </header>
 
 <main>
-  <section class="decision" id="panel-decision" role="tabpanel" aria-labelledby="tab-decision">
+  <section class="decision" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
     <div class="wrap">
-      <form class="card ask" id="decision-form" novalidate>
+      <form class="card ask" id="plan-form" novalidate>
         <div class="ask-head">
           <img class="ask-avatar" src="orbit.svg" alt="" width="72" height="72">
           <div>
-            <h2>Make a product better, and see if it’s worth it</h2>
-            <p>Name a product and one improvement. Orbit weighs the costs and the payoff, then makes the call.</p>
+            <h2>What would it cost, and how do you pay for it?</h2>
+            <p>Name a product and one improvement.</p>
           </div>
         </div>
         <div class="fields">
-          <label class="field"><span>Product</span><input id="d-product" type="text" maxlength="120" autocomplete="off" placeholder="A reusable water bottle"></label>
-          <label class="field"><span>Improvement</span><input id="d-change" type="text" maxlength="300" autocomplete="off" placeholder="Add a built-in filter"></label>
-          <button type="submit" class="btn btn-primary" id="d-submit">Review it</button>
+          <label class="field"><span>Product</span><input id="p-product" type="text" maxlength="120" autocomplete="off" placeholder="A reusable water bottle"></label>
+          <label class="field"><span>Improvement</span><input id="p-change" type="text" maxlength="300" autocomplete="off" placeholder="Add a built-in filter"></label>
+          <button type="submit" class="btn btn-primary" id="p-submit">Estimate it</button>
         </div>
-        <div class="examples" id="d-examples">
+        <div class="examples" id="p-examples">
           <span class="label">Try one</span>
-          <button type="button" data-product="A meal-kit box" data-change="Deliver it the next day">Meal-kit box: next-day delivery</button>
-          <button type="button" data-product="Wireless earbuds" data-change="Make the battery last twice as long">Earbuds: longer battery life</button>
           <button type="button" data-product="A budgeting app" data-change="Scan receipts with the phone camera">Budgeting app: receipt scanning</button>
+          <button type="button" data-product="Wireless earbuds" data-change="Make the battery last twice as long">Earbuds: longer battery life</button>
+          <button type="button" data-product="A reusable water bottle" data-change="Add a built-in filter">Water bottle: built-in filter</button>
         </div>
       </form>
 
-      <p class="d-status" id="d-status" role="status" aria-live="polite"></p>
-      <div class="d-error" id="d-error" role="alert" hidden></div>
+      <p class="d-status" id="p-status" role="status" aria-live="polite"></p>
+      <div class="d-error" id="p-error" role="alert" hidden></div>
 
-      <section class="card result" id="d-results" aria-label="Orbit’s answer" hidden>
-        <div class="call" id="d-call" aria-live="polite"></div>
-        <dl class="key" id="d-key"></dl>
-        <ul class="views" id="d-views"></ul>
-
-        <details class="more" id="d-costs">
-          <summary>See and change the costs</summary>
-          <p class="plain" id="d-plain" aria-live="polite"></p>
-          <div class="stale" id="d-stale" hidden>
-            <span>You changed the numbers.</span>
-            <button type="button" class="small-btn" id="d-update">Update the answer</button>
+      <div class="plan" id="p-result" hidden>
+        <section class="card" aria-labelledby="cost-h">
+          <div class="plan-head">
+            <h2 id="cost-h">1. What it costs</h2>
+            <output class="total" id="p-total"></output>
           </div>
-          <div class="inputs" id="d-inputs"></div>
-          <div id="d-parts"></div>
-          <p class="small-note" id="d-assumptions"></p>
-        </details>
+          <ul class="lines" id="p-lines"></ul>
+          <p class="small-note">Pay per day is the US median for that job plus benefits, from the <a href="https://www.bls.gov/ooh/" target="_blank" rel="noopener">Bureau of Labor Statistics</a>. The numbers in boxes are AI estimates. Change any of them.</p>
+        </section>
 
-        <details class="more" id="d-why" hidden>
-          <summary>Why this answer</summary>
-          <div id="d-reasons"></div>
-        </details>
-
-        <details class="more fund" id="fund" hidden>
-          <summary>Pay for it by selling stock</summary>
-          <p class="small-note">Which shares to sell to cover the cost to build. It starts with a made-up portfolio.</p>
-          <fieldset class="goal">
-            <legend class="visually-hidden">What matters most</legend>
-            <div class="goal-options">
-              <label><input type="radio" name="goal" value="0"><span>Lowest tax</span></label>
-              <label><input type="radio" name="goal" value="0.5" checked><span>Balance both</span></label>
-              <label><input type="radio" name="goal" value="1"><span>Sell overpriced</span></label>
-            </div>
-          </fieldset>
-          <div id="f-result" aria-live="polite"></div>
-          <p class="small-note">A teaching tool, not investment or tax advice.</p>
-
-          <details class="own" id="f-own">
-            <summary>Use your own stocks</summary>
-            <form class="fund-ask" id="f-form" novalidate>
-              <label class="field"><span>Describe them, or edit the table</span><textarea id="f-query" rows="2" maxlength="600" placeholder="400 shares of ACME bought at $60, now $150"></textarea></label>
-              <div class="fund-buttons">
-                <button type="submit" class="btn btn-primary" id="f-read">Fill in the table</button>
-                <button type="button" class="small-btn" id="f-sample">Back to the made-up portfolio</button>
-              </div>
-            </form>
-            <p class="f-status" id="f-status" role="status" aria-live="polite"></p>
-
-            <div class="rows" id="f-rows"></div>
-            <button type="button" class="small-btn" id="f-add">+ Add a stock</button>
-
-            <h3>Over- or underpriced?</h3>
-            <p class="small-note">Compares the price with what similar companies sell for and with five more years of earnings. It’s an estimate, not a prediction.</p>
-            <div id="f-checks"></div>
-
-            <div class="fund-settings">
-              <label class="field"><span>Cash needed after tax</span><span class="money usd"><input id="f-budget" type="number" min="1" max="100000000000" step="any" inputmode="decimal"></span></label>
-              <label class="field"><span>Federal tax rate (%)</span><input id="f-rate" type="number" min="0" max="60" step="any" value="21" inputmode="decimal"></label>
-              <label class="field"><span>Yearly return you’d want (%)</span><input id="f-wanted" type="number" min="1" max="50" step="any" value="10" inputmode="decimal"></label>
-            </div>
-          </details>
-        </details>
-
-        <button type="button" class="small-btn ask-more" id="d-discuss" hidden>Ask a follow-up question</button>
-      </section>
+        <section class="card" aria-labelledby="fund-h">
+          <h2 id="fund-h">2. What to sell to pay for it</h2>
+          <p class="advice" id="p-advice" aria-live="polite"></p>
+          <table class="stocks" hidden>
+            <thead><tr><th scope="col">Stock</th><th scope="col">Price check</th><th scope="col">Sell</th><th scope="col">Gain or loss</th></tr></thead>
+            <tbody id="p-stocks"></tbody>
+          </table>
+          <p id="p-sum" hidden></p>
+          <p class="small-note">The portfolio is made up. Tax is the 21% federal rate. This is a demo, not investment advice.</p>
+        </section>
+        <button type="button" class="small-btn" id="p-discuss">Ask a follow-up question</button>
+      </div>
     </div>
   </section>
 

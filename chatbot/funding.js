@@ -1,8 +1,8 @@
 // Finds which shares to sell to raise a budget. Plain arithmetic, no AI and no predictions.
-// Used by decision.js in the page and by tests in Node.
+// Used by planner.js in the page and by tests in Node.
 //
 // Each holding: { ticker, shares, cost, price, view } where cost is the average price paid per
-// share and view is "expensive", "fair" or "cheap", from valuation.js or the visitor's own opinion.
+// share and view is "expensive", "fair" or "cheap", set in planner.js.
 // An optional keep, from 0 (sell first) to 1 (hold on to it), says how far off the price is.
 //
 // Tax model (a US company selling stock it holds as an investment): gains and losses offset
