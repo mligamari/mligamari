@@ -17,6 +17,8 @@
 <link rel="icon" href="orbit.svg" type="image/svg+xml">
 <link rel="stylesheet" href="chatbot.css">
 <script src="chatbot.js" defer></script>
+<script src="funding.js" defer></script>
+<script src="fund-step.js" defer></script>
 <script src="decision.js" defer></script>
 </head>
 <body>
@@ -58,7 +60,7 @@
           <img class="ask-avatar" src="orbit.svg" alt="" width="72" height="72">
           <div>
             <h2>One decision, every function at the table</h2>
-            <p>Name a company and a change it could make. Product, supply chain, operations and finance each weigh in, then Orbit makes the call.</p>
+            <p>Name a company and a change it could make. Product, supply chain, operations and finance each weigh in, Orbit makes the call, and you can work out how to pay for it.</p>
           </div>
         </div>
         <div class="fields">
@@ -77,9 +79,15 @@
       <div id="d-results" hidden>
         <div class="views" id="d-views"></div>
 
+        <section class="card parts" aria-labelledby="parts-h">
+          <h2 id="parts-h">What it takes, step by step</h2>
+          <p class="muted">Supply chain’s cost breakdown. The amounts are rough guesses from the AI, not quotes, so change any that look off.</p>
+          <div id="d-parts"></div>
+        </section>
+
         <section class="card numbers" aria-labelledby="numbers-h">
-          <h2 id="numbers-h">Change the numbers</h2>
-          <p class="muted">These starting numbers are rough guesses from the AI, not research. Put in your own. Plain code does the math, not AI.</p>
+          <h2 id="numbers-h">Does it pay off?</h2>
+          <p class="muted">Costs come from the breakdown above. Volume and revenue start as AI guesses, so put in your own. Plain code does the math.</p>
           <div class="numbers-grid">
             <div class="inputs" id="d-inputs"></div>
             <dl class="outputs" id="d-outputs" aria-live="polite"></dl>
@@ -91,6 +99,48 @@
       <p class="d-status" id="d-status" role="status" aria-live="polite"></p>
       <div class="d-error" id="d-error" role="alert" hidden></div>
       <section class="card call" id="d-call" aria-labelledby="call-h" hidden></section>
+
+      <section class="card fund" id="fund" aria-labelledby="fund-h" hidden>
+        <h2 id="fund-h">Pay for it by selling stock</h2>
+        <p class="muted">Say which stocks the company could sell. Plain code finds a mix that covers the budget after tax.</p>
+
+        <form class="fund-ask" id="f-form" novalidate>
+          <label class="field"><span>Stocks to sell</span><textarea id="f-query" rows="2" maxlength="600" placeholder="400 shares of ACME bought at $60, now $150 and looking expensive. 600 of BOLT bought at $95, now $70, keep most of it."></textarea></label>
+          <div class="fund-buttons">
+            <button type="submit" class="btn btn-primary" id="f-read">Fill in the table</button>
+            <button type="button" class="small-btn" id="f-sample">Use a made-up portfolio</button>
+          </div>
+        </form>
+        <p class="f-status" id="f-status" role="status" aria-live="polite"></p>
+
+        <div id="f-table" hidden>
+          <div class="rows" id="f-rows"></div>
+          <button type="button" class="small-btn" id="f-add">+ Add a stock</button>
+
+          <div class="fund-settings">
+            <label class="field"><span>Cash needed after tax</span><span class="money usd"><input id="f-budget" type="number" min="1" max="100000000000" step="any" inputmode="decimal"></span></label>
+            <label class="field"><span>Tax rate on net gains (%)</span><input id="f-rate" type="number" min="0" max="60" step="any" value="21" inputmode="decimal"></label>
+            <fieldset class="goal">
+              <legend>What matters most</legend>
+              <div class="goal-options">
+                <label><input type="radio" name="goal" value="0"><span>Lowest tax</span></label>
+                <label><input type="radio" name="goal" value="0.5" checked><span>Balance both</span></label>
+                <label><input type="radio" name="goal" value="1"><span>My price views</span></label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div id="f-result" aria-live="polite"></div>
+
+          <ul class="assumptions">
+            <li>“Expensive” and “cheap” are your opinion. Nothing here predicts where a price will go.</li>
+            <li>The 21% default is the US federal corporate rate. State tax is left out.</li>
+            <li>For a company, losses offset gains, and leftover losses can only be used against gains in other years.</li>
+            <li>Buying back a stock within 30 days before or after selling it at a loss can cancel that loss for tax purposes.</li>
+            <li>This is a teaching tool, not investment or tax advice.</li>
+          </ul>
+        </div>
+      </section>
     </div>
   </section>
 

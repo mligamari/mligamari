@@ -6,6 +6,8 @@
 
   var API_URL = "https://orbit-chatbot-henna.vercel.app/api/decision";
   var TIMEOUT_MS = 30000;
+  // The supply chain steps, in order. Costs are per unit sold, per month or one-time.
+  var STEPS = { design: "Design and R&D", source: "Materials and vendors", make: "Production", store: "Storage and hosting", deliver: "Delivery", support: "Support and upkeep" };
   var FUNCTIONS = [["product", "Product"], ["supply_chain", "Supply chain"], ["operations", "Business operations"], ["finance", "Finance"]];
   var STANCE = { support: "In favor", concerned: "Has concerns", oppose: "Against" };
   var VERDICT = { go: "Go", test_first: "Test first", no_go: "No-go" };
@@ -13,16 +15,13 @@
   var FIELDS = [
     { key: "units_per_month", label: function () { return "Volume per month"; }, min: 0, max: 1e9 },
     { key: "added_revenue_per_unit", label: function (u) { return "Added revenue per " + u; }, min: -1e6, max: 1e6, usd: true },
-    { key: "added_cost_per_unit", label: function (u) { return "Added cost per " + u; }, min: -1e6, max: 1e6, usd: true },
-    { key: "added_fixed_cost_per_month", label: function () { return "Added fixed cost per month"; }, min: 0, max: 1e10, usd: true },
-    { key: "upfront_cost", label: function () { return "Upfront cost"; }, min: 0, max: 1e11, usd: true },
   ];
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $("decision-form"), companyEl = $("d-company"), changeEl = $("d-change");
   var submitBtn = $("d-submit"), statusEl = $("d-status"), errorEl = $("d-error");
   var resultsEl = $("d-results"), viewsEl = $("d-views"), inputsEl = $("d-inputs");
-  var outputsEl = $("d-outputs"), assumptionsEl = $("d-assumptions"), callEl = $("d-call");
+  var outputsEl = $("d-outputs"), partsEl = $("d-parts"), assumptionsEl = $("d-assumptions"), callEl = $("d-call");
 
   var state = null; // { company, change, views, unit, rec, recNumbers }
   var pending = null;
@@ -127,11 +126,13 @@
     state = null;
     resultsEl.hidden = true;
     callEl.hidden = true;
+    OrbitFundStep.hide();
     errorEl.hidden = true;
     setBusy("Hearing from product, supply chain, operations and finance…");
     ask({ step: "analyze", company: company, change: change }).then(function (data) {
-      state = { company: company, change: change, views: data.views, unit: data.unit, rec: null, recNumbers: null };
+      state = { company: company, change: change, views: data.views, components: data.components, unit: data.unit, rec: null, recNumbers: null };
       renderViews();
+      renderParts();
       renderInputs(data.numbers);
       assumptionsEl.textContent = "";
       data.assumptions.forEach(function (t) { assumptionsEl.appendChild(el("li", "", t)); });
@@ -159,6 +160,58 @@
     });
   }
 
+  // ---------- The cost breakdown ----------
+  function partInput(part, key, label, usd) {
+    var l = el("label", "field"), box = el("span", "money" + (usd ? " usd" : "")), i = el("input");
+    l.appendChild(el("span", "", label));
+    i.type = "number"; i.min = 0; i.max = 1e9; i.step = "any"; i.inputMode = "decimal";
+    i.value = Math.round(part[key] * 1e6) / 1e6;
+    i.setAttribute("aria-label", part.name + ": " + label);
+    i.addEventListener("input", function () {
+      var n = i.valueAsNumber, good = Number.isFinite(n) && n >= 0 && n <= 1e9;
+      i.setAttribute("aria-invalid", good ? "false" : "true");
+      part[key] = good ? n : NaN;
+      updateMath();
+    });
+    box.appendChild(i);
+    l.appendChild(box);
+    return l;
+  }
+  function perText(per) { return per === "unit" ? "per " + state.unit : per === "month" ? "a month" : "one time"; }
+  function renderParts() {
+    partsEl.textContent = "";
+    var step = null, group = null;
+    state.components.forEach(function (c) {
+      if (c.step !== step) {
+        step = c.step;
+        group = el("div", "step");
+        group.setAttribute("data-step", step);
+        group.appendChild(el("h3", "", STEPS[step]));
+        partsEl.appendChild(group);
+      }
+      var row = el("div", "part");
+      row.appendChild(el("div", "part-name", c.name));
+      row.appendChild(partInput(c, "quantity", "Amount (" + c.measure + ")"));
+      row.appendChild(partInput(c, "unit_cost", "Cost per " + c.measure, true));
+      c.out = el("div", "part-total");
+      row.appendChild(c.out);
+      group.appendChild(row);
+    });
+  }
+  function updateParts() {
+    state.components.forEach(function (c) {
+      var t = c.quantity * c.unit_cost;
+      c.out.textContent = "";
+      c.out.appendChild(el("strong", "", Number.isFinite(t) ? money(t, c.per === "unit") : "–"));
+      c.out.appendChild(el("span", "", perText(c.per)));
+    });
+  }
+  function addUp() {
+    var t = { unit: 0, month: 0, once: 0 };
+    state.components.forEach(function (c) { t[c.per] += c.quantity * c.unit_cost; });
+    return t;
+  }
+
   // ---------- The numbers: plain arithmetic, no AI ----------
   // Same formulas as finance() in the server's api/decision.js.
   function finance(n) {
@@ -173,7 +226,9 @@
     };
   }
   function money(x, cents) {
-    var s = Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+    // Software can cost a fraction of a cent per unit, so show enough digits to see it.
+    var tiny = cents && x !== 0 && Math.abs(x) < 0.1;
+    var s = Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: tiny ? 5 : cents ? 2 : 0 });
     return (x < 0 && Number(s.replace(/,/g, "")) !== 0 ? "−$" : "$") + s;
   }
   function paybackText(m) {
@@ -215,12 +270,23 @@
       input.setAttribute("aria-invalid", good ? "false" : "true");
       if (good) out[f.key] = n; else ok = false;
     });
+    var costs = addUp();
+    // Rounded far below a cent, so tiny leftovers never show up but small unit costs still count.
+    out.added_cost_per_unit = Math.round(costs.unit * 1e6) / 1e6;
+    out.added_fixed_cost_per_month = Math.round(costs.month * 1e6) / 1e6;
+    out.upfront_cost = Math.round(costs.once * 1e6) / 1e6;
+    if (![out.added_cost_per_unit, out.added_fixed_cost_per_month, out.upfront_cost].every(Number.isFinite) ||
+        out.added_cost_per_unit > 1e6 || out.added_fixed_cost_per_month > 1e10 || out.upfront_cost > 1e11) ok = false;
     return ok ? out : null;
   }
   function updateMath() {
+    updateParts();
     var n = readNumbers();
     var r = n && finance(n);
     var rows = [
+      ["Upfront cost", r && money(n.upfront_cost), false],
+      ["Added cost per " + state.unit, r && money(n.added_cost_per_unit, true), false],
+      ["Added fixed cost per month", r && money(n.added_fixed_cost_per_month), false],
       ["Added profit per " + state.unit, r && money(r.margin, true), r && r.margin < 0],
       ["Added profit per month", r && money(r.monthly), r && r.monthly < 0],
       ["First year, after upfront cost", r && money(r.firstYear), r && r.firstYear < 0],
@@ -234,7 +300,10 @@
       d.appendChild(el("dd", row[2] ? "loss" : "", r ? row[1] : "–"));
       outputsEl.appendChild(d);
     });
-    if (state.rec) markStale(n);
+    if (state.rec) {
+      markStale(n);
+      if (n) OrbitFundStep.setBudget(n.upfront_cost);
+    }
   }
 
   // ---------- Step 2: the recommendation ----------
@@ -244,7 +313,8 @@
     errorEl.hidden = true;
     setBusy("Weighing the tradeoffs…");
     var current = state;
-    ask({ step: "recommend", company: state.company, change: state.change, views: state.views, unit: state.unit, numbers: n }).then(function (rec) {
+    ask({ step: "recommend", company: state.company, change: state.change, views: state.views, unit: state.unit, numbers: n,
+      components: state.components.map(function (c) { return { name: c.name, step: c.step, per: c.per, quantity: c.quantity, measure: c.measure, unit_cost: c.unit_cost }; }) }).then(function (rec) {
       if (state !== current) return;
       state.rec = rec;
       state.recNumbers = n;
@@ -294,9 +364,10 @@
     [stale, update, discuss].forEach(function (x) { actions.appendChild(x); });
     callEl.appendChild(actions);
     callEl.hidden = false;
+    OrbitFundStep.show(state.recNumbers.upfront_cost);
   }
   function markStale(n) {
-    var changed = !n || FIELDS.some(function (f) { return n[f.key] !== state.recNumbers[f.key]; });
+    var changed = !n || Object.keys(state.recNumbers).some(function (k) { return n[k] !== state.recNumbers[k]; });
     $("d-stale").hidden = !changed;
     $("d-update").hidden = !changed;
     $("d-update").disabled = !n || submitBtn.disabled;
@@ -308,10 +379,12 @@
       "We just ran a leadership meeting on a business decision. Use it as context for my next questions.",
       "Company: " + state.company + ". Change: " + state.change + ".",
       FUNCTIONS.map(function (x) { var v = state.views[x[0]]; return x[1] + " (" + STANCE[v.stance] + "): " + v.headline + " Needs: " + v.needs; }).join("\n"),
-      "Numbers, which are assumptions: added profit per month " + money(f.monthly) + ", first year " + money(f.firstYear) + ", payback: " + paybackText(f.payback) + ".",
+      "Costs, which are assumptions: " + state.components.map(function (c) { return c.name + " (" + STEPS[c.step] + ") " + money(c.quantity * c.unit_cost, true) + " " + perText(c.per); }).join("; ") + ".",
+      "Results at those assumptions: added profit per month " + money(f.monthly) + ", first year " + money(f.firstYear) + ", payback: " + paybackText(f.payback) + ".",
       "Main conflict: " + r.tension.title + ".",
       "Recommendation: " + VERDICT[r.verdict] + ". " + r.summary + " First step: " + r.first_step,
-    ].join("\n");
+      OrbitFundStep.summary(),
+    ].filter(Boolean).join("\n");
     showTab(tabs[1]);
     document.dispatchEvent(new CustomEvent("orbit:discuss", { detail: {
       context: context,
