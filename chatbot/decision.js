@@ -21,7 +21,7 @@
   var form = $("decision-form"), productEl = $("d-product"), changeEl = $("d-change");
   var submitBtn = $("d-submit"), statusEl = $("d-status"), errorEl = $("d-error");
   var resultsEl = $("d-results"), viewsEl = $("d-views"), inputsEl = $("d-inputs");
-  var outputsEl = $("d-outputs"), partsEl = $("d-parts"), assumptionsEl = $("d-assumptions"), callEl = $("d-call");
+  var keyEl = $("d-key"), whyEl = $("d-why"), discussBtn = $("d-discuss"), partsEl = $("d-parts"), assumptionsEl = $("d-assumptions"), callEl = $("d-call");
 
   var state = null; // { product, change, views, unit, rec, recNumbers }
   var pending = null;
@@ -31,11 +31,6 @@
     if (className) n.className = className;
     if (text !== undefined) n.textContent = text;
     return n;
-  }
-  function bullets(items) {
-    var ul = el("ul");
-    items.forEach(function (t) { ul.appendChild(el("li", "", t)); });
-    return ul;
   }
 
   // ---------- Tabs ----------
@@ -125,7 +120,9 @@
   function analyze(product, change) {
     state = null;
     resultsEl.hidden = true;
-    callEl.hidden = true;
+    whyEl.hidden = discussBtn.hidden = $("d-stale").hidden = true;
+    whyEl.open = $("d-costs").open = false;
+    callEl.textContent = "";
     OrbitFundStep.hide();
     errorEl.hidden = true;
     setBusy("Hearing from product, supply chain, operations and finance…");
@@ -134,8 +131,7 @@
       renderViews();
       renderParts();
       renderInputs(data.numbers);
-      assumptionsEl.textContent = "";
-      data.assumptions.forEach(function (t) { assumptionsEl.appendChild(el("li", "", t)); });
+      assumptionsEl.textContent = "The AI guessed these amounts, so change any that look off. " + data.assumptions.join(" ");
       resultsEl.hidden = false;
       recommend();
     }).catch(function (err) {
@@ -147,16 +143,11 @@
     viewsEl.textContent = "";
     FUNCTIONS.forEach(function (f) {
       var v = state.views[f[0]];
-      var card = el("article", "view");
-      card.setAttribute("data-fn", f[0]);
-      var top = el("div", "view-top");
-      top.appendChild(el("span", "view-name", f[1]));
-      top.appendChild(el("span", "badge " + v.stance, STANCE[v.stance]));
-      card.appendChild(top);
-      card.appendChild(el("h2", "", v.headline));
-      card.appendChild(bullets(v.points));
-      card.appendChild(el("p", "needs", "Before agreeing, it needs: " + v.needs));
-      viewsEl.appendChild(card);
+      var li = el("li", "view");
+      li.appendChild(el("span", "view-name", f[1]));
+      li.appendChild(el("span", "view-line", v.headline));
+      li.appendChild(el("span", "badge " + v.stance, STANCE[v.stance]));
+      viewsEl.appendChild(li);
     });
   }
 
@@ -232,8 +223,8 @@
     return (x < 0 && Number(s.replace(/,/g, "")) !== 0 ? "−$" : "$") + s;
   }
   function paybackText(m) {
-    if (m === null) return "Never at these numbers";
-    if (m === 0) return "Right away";
+    if (m === null) return "Never";
+    if (m === 0) return "No time";
     if (m < 1) return "Under a month";
     if (m >= 36) return (m / 12).toFixed(1) + " years";
     var r = Math.round(m * 10) / 10;
@@ -279,39 +270,24 @@
         out.added_cost_per_unit > 1e6 || out.added_fixed_cost_per_month > 1e10 || out.upfront_cost > 1e11) ok = false;
     return ok ? out : null;
   }
-  // Spells out where the monthly running cost comes from, using the lines under "What it takes".
-  function costWorking(n) {
-    var names = function (per) {
-      return state.components.filter(function (c) { return c.per === per && c.quantity * c.unit_cost > 0; }).map(function (c) { return c.name; }).join(", ");
-    };
-    var parts = [], unit = names("unit"), month = names("month");
-    if (unit) parts.push(n.units_per_month.toLocaleString("en-US") + " × " + money(n.added_cost_per_unit, true) + " per " + state.unit + " (" + unit + ")");
-    if (month) parts.push(money(n.added_fixed_cost_per_month) + " a month (" + month + ")");
-    return parts.length ? "From “What it takes”: " + parts.join(", plus ") + "." : "No running costs under “What it takes”.";
-  }
   function updateMath() {
     updateParts();
     var n = readNumbers();
     var r = n && finance(n);
     var sales = r && n.units_per_month * n.added_revenue_per_unit, costs = r && sales - r.monthly;
     $("d-plain").textContent = !r ? "Fill in every number to see the answer."
-      : "At " + n.units_per_month.toLocaleString("en-US") + " a month, this brings in " + money(sales) + " and costs " + money(costs) + " to run. " +
-        (r.monthly > 0 ? "That’s " + money(r.monthly) + " of extra profit a month" + (n.upfront_cost > 0 ? ", which earns back the " + money(n.upfront_cost) + " build cost in " + paybackText(r.payback).replace("Under", "under") + "." : ".")
-          : r.monthly < 0 ? "It loses " + money(-r.monthly) + " a month, so it never earns back the cost to build it." : "It only breaks even, so it never earns back the cost to build it.");
-    var rows = [
-      ["Extra sales a month", r && money(sales), r && sales < 0],
-      ["Running costs a month", r && money(costs), false, r && costWorking(n)],
-      ["Extra profit a month", r && money(r.monthly), r && r.monthly < 0],
-      ["One-time cost to build", r && money(n.upfront_cost), false],
-      ["Volume needed to break even", r && (r.breakEven === null ? "No volume is enough" : Math.ceil(r.breakEven).toLocaleString("en-US") + " a month"), r && r.breakEven === null],
-    ];
-    outputsEl.textContent = "";
-    rows.forEach(function (row) {
+      : "At " + n.units_per_month.toLocaleString("en-US") + " a month, it brings in " + money(sales) + " and costs " + money(costs) + " to run (" +
+        n.units_per_month.toLocaleString("en-US") + " × " + money(n.added_cost_per_unit, true) + " per " + state.unit + ", plus " + money(n.added_fixed_cost_per_month) + " a month).";
+    keyEl.textContent = "";
+    [
+      ["Cost to build", r && money(n.upfront_cost), false],
+      ["Monthly profit", r && money(r.monthly), r && r.monthly < 0],
+      ["Pays back in", r && paybackText(r.payback), r && r.payback === null],
+    ].forEach(function (x) {
       var d = el("div");
-      d.appendChild(el("dt", "", row[0]));
-      d.appendChild(el("dd", row[2] ? "loss" : "", r ? row[1] : "–"));
-      if (row[3]) d.appendChild(el("dd", "working", row[3]));
-      outputsEl.appendChild(d);
+      d.appendChild(el("dt", "", x[0]));
+      d.appendChild(el("dd", x[2] ? "loss" : "", r ? x[1] : "–"));
+      keyEl.appendChild(d);
     });
     if (state.rec) {
       markStale(n);
@@ -345,44 +321,20 @@
   function renderCall() {
     var r = state.rec;
     callEl.textContent = "";
-    var top = el("div", "call-top");
-    var h = el("h2", "", "Orbit’s recommendation");
-    h.id = "call-h";
-    top.appendChild(h);
-    top.appendChild(el("span", "badge " + r.verdict, VERDICT[r.verdict]));
-    callEl.appendChild(top);
-    callEl.appendChild(el("p", "summary", r.summary));
-    var grid = el("div", "call-grid");
-    var tension = el("div");
-    tension.appendChild(el("h3", "", "Where they conflict: " + r.tension.title));
-    tension.appendChild(el("p", "", r.tension.explanation));
-    grid.appendChild(tension);
-    grid.appendChild(block("Why", bullets(r.reasons)));
-    grid.appendChild(block("First step", el("p", "", r.first_step)));
-    grid.appendChild(block("What would change this", bullets(r.would_change)));
-    callEl.appendChild(grid);
-
-    var actions = el("div", "call-actions");
-    var stale = el("div", "stale", "You changed the numbers, so this recommendation is out of date.");
-    stale.id = "d-stale";
-    stale.hidden = true;
-    var update = el("button", "small-btn", "Update the recommendation");
-    update.type = "button";
-    update.id = "d-update";
-    update.hidden = true;
-    update.addEventListener("click", recommend);
-    var discuss = el("button", "small-btn", "Ask follow-up questions");
-    discuss.type = "button";
-    discuss.addEventListener("click", discussInChat);
-    [stale, update, discuss].forEach(function (x) { actions.appendChild(x); });
-    callEl.appendChild(actions);
-    callEl.hidden = false;
+    callEl.appendChild(el("span", "badge " + r.verdict, VERDICT[r.verdict]));
+    callEl.appendChild(el("h2", "", r.summary));
+    var reasons = $("d-reasons");
+    reasons.textContent = "";
+    reasons.appendChild(block("The main conflict", el("p", "", r.tension.explanation)));
+    reasons.appendChild(block("First step", el("p", "", r.first_step)));
+    whyEl.hidden = discussBtn.hidden = false;
     OrbitFundStep.show(state.recNumbers.upfront_cost);
   }
+  $("d-update").addEventListener("click", recommend);
+  discussBtn.addEventListener("click", discussInChat);
   function markStale(n) {
     var changed = !n || Object.keys(state.recNumbers).some(function (k) { return n[k] !== state.recNumbers[k]; });
     $("d-stale").hidden = !changed;
-    $("d-update").hidden = !changed;
     $("d-update").disabled = !n || submitBtn.disabled;
   }
 

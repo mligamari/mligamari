@@ -61,7 +61,7 @@
           <img class="ask-avatar" src="orbit.svg" alt="" width="72" height="72">
           <div>
             <h2>Make a product better, and see if it’s worth it</h2>
-            <p>Name a product and one improvement. Product, supply chain, operations and finance each weigh in, Orbit makes the call, and you can work out how to pay for it.</p>
+            <p>Name a product and one improvement. Orbit weighs the costs and the payoff, then makes the call.</p>
           </div>
         </div>
         <div class="fields">
@@ -77,81 +77,72 @@
         </div>
       </form>
 
-      <div id="d-results" hidden>
-        <div class="views" id="d-views"></div>
-
-        <section class="card parts" aria-labelledby="parts-h">
-          <h2 id="parts-h">What it takes, step by step</h2>
-          <p class="muted">What this product needs at each stage of its supply chain. The amounts are rough guesses from the AI, not quotes, so change any that look off.</p>
-          <div id="d-parts"></div>
-        </section>
-
-        <section class="card numbers" aria-labelledby="numbers-h">
-          <h2 id="numbers-h">Is it worth building?</h2>
-          <p class="muted">A change is worth building when the extra money it brings in beats what it costs. In a real company, product and marketing estimate the sales, engineering and supply chain estimate the costs, and finance checks the math.</p>
-          <p class="lead-line" id="d-plain" aria-live="polite"></p>
-          <div class="numbers-grid">
-            <div>
-              <div class="inputs" id="d-inputs"></div>
-              <p class="muted try">These two are the AI’s guesses too. Change them to see how much the change would have to sell to be worth it.</p>
-            </div>
-            <dl class="outputs" id="d-outputs"></dl>
-          </div>
-          <ul class="assumptions" id="d-assumptions"></ul>
-        </section>
-      </div>
-
       <p class="d-status" id="d-status" role="status" aria-live="polite"></p>
       <div class="d-error" id="d-error" role="alert" hidden></div>
-      <section class="card call" id="d-call" aria-labelledby="call-h" hidden></section>
 
-      <section class="card fund" id="fund" aria-labelledby="fund-h" hidden>
-        <h2 id="fund-h">Pay for it by selling stock</h2>
-        <p class="muted">Say which stocks the company could sell. Plain code finds a mix that covers the budget after tax.</p>
+      <section class="card result" id="d-results" aria-label="Orbit’s answer" hidden>
+        <div class="call" id="d-call" aria-live="polite"></div>
+        <dl class="key" id="d-key"></dl>
+        <ul class="views" id="d-views"></ul>
 
-        <form class="fund-ask" id="f-form" novalidate>
-          <label class="field"><span>Stocks to sell</span><textarea id="f-query" rows="2" maxlength="600" placeholder="400 shares of ACME bought at $60, now $150 and looking overpriced. 600 of BOLT bought at $95, now $70, keep most of it."></textarea></label>
-          <div class="fund-buttons">
-            <button type="submit" class="btn btn-primary" id="f-read">Fill in the table</button>
-            <button type="button" class="small-btn" id="f-sample">Use a made-up portfolio</button>
+        <details class="more" id="d-costs">
+          <summary>See and change the costs</summary>
+          <p class="plain" id="d-plain" aria-live="polite"></p>
+          <div class="stale" id="d-stale" hidden>
+            <span>You changed the numbers.</span>
+            <button type="button" class="small-btn" id="d-update">Update the answer</button>
           </div>
-        </form>
-        <p class="f-status" id="f-status" role="status" aria-live="polite"></p>
+          <div class="inputs" id="d-inputs"></div>
+          <div id="d-parts"></div>
+          <p class="small-note" id="d-assumptions"></p>
+        </details>
 
-        <div id="f-table" hidden>
-          <div class="rows" id="f-rows"></div>
-          <button type="button" class="small-btn" id="f-add">+ Add a stock</button>
+        <details class="more" id="d-why" hidden>
+          <summary>Why this answer</summary>
+          <div id="d-reasons"></div>
+        </details>
 
-          <div class="checks">
-            <h3>Is each stock over- or underpriced?</h3>
-            <p class="muted">Two checks estimate a fair value: what similar companies sell for, and what five more years of earnings are worth today. Look the numbers up on any stock quote page.</p>
-            <div id="f-checks"></div>
-            <label class="field wanted"><span>Yearly return you’d want (%)</span><input id="f-wanted" type="number" min="1" max="50" step="any" value="10" inputmode="decimal"></label>
-          </div>
-
-          <div class="fund-settings">
-            <label class="field"><span>Cash needed after tax</span><span class="money usd"><input id="f-budget" type="number" min="1" max="100000000000" step="any" inputmode="decimal"></span></label>
-            <label class="field"><span>Tax rate on net gains (%)</span><input id="f-rate" type="number" min="0" max="60" step="any" value="21" inputmode="decimal"></label>
-            <fieldset class="goal">
-              <legend>What matters most</legend>
-              <div class="goal-options">
-                <label><input type="radio" name="goal" value="0"><span>Lowest tax</span></label>
-                <label><input type="radio" name="goal" value="0.5" checked><span>Balance both</span></label>
-                <label><input type="radio" name="goal" value="1"><span>Sell overpriced</span></label>
-              </div>
-            </fieldset>
-          </div>
-
+        <details class="more fund" id="fund" hidden>
+          <summary>Pay for it by selling stock</summary>
+          <p class="small-note">Which shares to sell to cover the cost to build. It starts with a made-up portfolio.</p>
+          <fieldset class="goal">
+            <legend class="visually-hidden">What matters most</legend>
+            <div class="goal-options">
+              <label><input type="radio" name="goal" value="0"><span>Lowest tax</span></label>
+              <label><input type="radio" name="goal" value="0.5" checked><span>Balance both</span></label>
+              <label><input type="radio" name="goal" value="1"><span>Sell overpriced</span></label>
+            </div>
+          </fieldset>
           <div id="f-result" aria-live="polite"></div>
+          <p class="small-note">A teaching tool, not investment or tax advice.</p>
 
-          <ul class="assumptions">
-            <li>A stock within 15% of its fair value counts as fairly priced. Fair value is an estimate from the numbers you enter. It doesn’t predict where the price will go.</li>
-            <li>The 21% default is the US federal corporate rate. State tax is left out.</li>
-            <li>For a company, losses offset gains, and leftover losses can only be used against gains in other years.</li>
-            <li>Buying back a stock within 30 days before or after selling it at a loss can cancel that loss for tax purposes.</li>
-            <li>This is a teaching tool, not investment or tax advice.</li>
-          </ul>
-        </div>
+          <details class="own" id="f-own">
+            <summary>Use your own stocks</summary>
+            <form class="fund-ask" id="f-form" novalidate>
+              <label class="field"><span>Describe them, or edit the table</span><textarea id="f-query" rows="2" maxlength="600" placeholder="400 shares of ACME bought at $60, now $150"></textarea></label>
+              <div class="fund-buttons">
+                <button type="submit" class="btn btn-primary" id="f-read">Fill in the table</button>
+                <button type="button" class="small-btn" id="f-sample">Back to the made-up portfolio</button>
+              </div>
+            </form>
+            <p class="f-status" id="f-status" role="status" aria-live="polite"></p>
+
+            <div class="rows" id="f-rows"></div>
+            <button type="button" class="small-btn" id="f-add">+ Add a stock</button>
+
+            <h3>Over- or underpriced?</h3>
+            <p class="small-note">Compares the price with what similar companies sell for and with five more years of earnings. It’s an estimate, not a prediction.</p>
+            <div id="f-checks"></div>
+
+            <div class="fund-settings">
+              <label class="field"><span>Cash needed after tax</span><span class="money usd"><input id="f-budget" type="number" min="1" max="100000000000" step="any" inputmode="decimal"></span></label>
+              <label class="field"><span>Federal tax rate (%)</span><input id="f-rate" type="number" min="0" max="60" step="any" value="21" inputmode="decimal"></label>
+              <label class="field"><span>Yearly return you’d want (%)</span><input id="f-wanted" type="number" min="1" max="50" step="any" value="10" inputmode="decimal"></label>
+            </div>
+          </details>
+        </details>
+
+        <button type="button" class="small-btn ask-more" id="d-discuss" hidden>Ask a follow-up question</button>
       </section>
     </div>
   </section>

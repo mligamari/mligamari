@@ -19,7 +19,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var card = $("fund"), queryEl = $("f-query"), readBtn = $("f-read"), statusEl = $("f-status");
-  var tableEl = $("f-table"), rowsEl = $("f-rows"), addBtn = $("f-add");
+  var rowsEl = $("f-rows"), addBtn = $("f-add");
   var budgetEl = $("f-budget"), rateEl = $("f-rate"), wantedEl = $("f-wanted"), checksEl = $("f-checks"), resultEl = $("f-result");
   var budgetTouched = false, last = "", request = 0;
 
@@ -124,7 +124,6 @@
     checksEl.textContent = "";
     rowsEl.textContent = "";
     holdings.forEach(addRow);
-    tableEl.hidden = false;
     update();
   }
   rowsEl.addEventListener("input", update);
@@ -194,6 +193,7 @@
     holdings.forEach(function (h, i) {
       var tr = el("tr"), name = el("th", "", h.ticker), n = p.sold[i], g = n * (h.price - h.cost);
       name.scope = "row";
+      name.appendChild(el("span", "verdict " + h.view, VERDICTS[h.view]));
       tr.appendChild(name);
       var sell = el("td", "", count(n) + " of " + count(h.shares));
       var bar = el("progress", "bar");
@@ -248,7 +248,7 @@
       });
     }).then(function (d) {
       if (id !== request) return;
-      if (!d.holdings.length) { say("Orbit couldn’t find any stocks in that. Name each one, or fill in the table yourself.", true); if (tableEl.hidden) fill([{}]); return; }
+      if (!d.holdings.length) { say("Orbit couldn’t find any stocks in that. Name each one, or fill in the table yourself.", true); return; }
       if (d.budget) { budgetEl.value = d.budget; budgetTouched = true; }
       // The server says "fair" when the note gives no opinion, so leave those to the analysis.
       d.holdings.forEach(function (h) { if (h.view === "fair") h.view = "auto"; });
@@ -266,14 +266,18 @@
   });
 
   window.OrbitFundStep = {
-    show: function (budget) { this.setBudget(budget); card.hidden = false; },
-    hide: function () { card.hidden = true; budgetTouched = false; request++; readBtn.disabled = false; say(""); last = ""; },
+    show: function (budget) {
+      if (!rowsEl.children.length) fill(SAMPLE);
+      this.setBudget(budget);
+      card.hidden = false;
+    },
+    hide: function () { card.hidden = true; card.open = false; budgetTouched = false; request++; readBtn.disabled = false; say(""); last = ""; },
     // Follows the project's upfront cost until the visitor types a budget of their own.
     setBudget: function (budget) {
       if (budgetTouched) return;
       budgetEl.value = budget > 0 ? budget : "";
-      if (!tableEl.hidden) update();
+      update();
     },
-    summary: function () { return card.hidden || tableEl.hidden ? "" : last; },
+    summary: function () { return card.hidden || !card.open ? "" : last; },
   };
 })();
