@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://orbit-chatbot-henna.vercel.app; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbit Chatbot | Michael Ligamari</title>
-<meta name="description" content="Orbit, an AI chatbot Michael Ligamari built and deployed: a plain web front end and a small server on Vercel that keeps the Groq API key off the page.">
+<meta name="description" content="Orbit, an AI assistant Michael Ligamari built and deployed. Give it a product and an improvement, and see how product, supply chain, operations and finance weigh in, with numbers you can change.">
 <meta property="og:title" content="Orbit Chatbot | Michael Ligamari">
 <meta property="og:description" content="Chat with Orbit, an AI assistant built and deployed by Michael Ligamari.">
 <meta property="og:image" content="https://mligamari.github.io/mligamari/chatbot/orbit-card.png">
@@ -17,6 +17,10 @@
 <link rel="icon" href="orbit.svg" type="image/svg+xml">
 <link rel="stylesheet" href="chatbot.css">
 <script src="chatbot.js" defer></script>
+<script src="valuation.js" defer></script>
+<script src="funding.js" defer></script>
+<script src="fund-step.js" defer></script>
+<script src="decision.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#composer-input">Skip to message box</a>
@@ -41,12 +45,109 @@
   <div class="wrap">
     <span class="label">Project · AI chatbot · Groq</span>
     <h1>Orbit</h1>
-    <p class="sub">An AI assistant I built and deployed. Ask it anything.</p>
+    <p class="sub">An AI assistant I built and deployed. Bring it a product to improve, or ask it anything.</p>
+    <div class="modes" role="tablist" aria-label="What to do with Orbit">
+      <button type="button" class="mode" role="tab" id="tab-decision" aria-controls="panel-decision" aria-selected="true">Decision room</button>
+      <button type="button" class="mode" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">Open chat</button>
+    </div>
   </div>
 </header>
 
 <main>
-  <section class="chat-section" aria-label="Chat with Orbit">
+  <section class="decision" id="panel-decision" role="tabpanel" aria-labelledby="tab-decision">
+    <div class="wrap">
+      <form class="card ask" id="decision-form" novalidate>
+        <div class="ask-head">
+          <img class="ask-avatar" src="orbit.svg" alt="" width="72" height="72">
+          <div>
+            <h2>Make a product better, and see if it’s worth it</h2>
+            <p>Name a product and one improvement. Orbit weighs the costs and the payoff, then makes the call.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label class="field"><span>Product</span><input id="d-product" type="text" maxlength="120" autocomplete="off" placeholder="A reusable water bottle"></label>
+          <label class="field"><span>Improvement</span><input id="d-change" type="text" maxlength="300" autocomplete="off" placeholder="Add a built-in filter"></label>
+          <button type="submit" class="btn btn-primary" id="d-submit">Review it</button>
+        </div>
+        <div class="examples" id="d-examples">
+          <span class="label">Try one</span>
+          <button type="button" data-product="A meal-kit box" data-change="Deliver it the next day">Meal-kit box: next-day delivery</button>
+          <button type="button" data-product="Wireless earbuds" data-change="Make the battery last twice as long">Earbuds: longer battery life</button>
+          <button type="button" data-product="A budgeting app" data-change="Scan receipts with the phone camera">Budgeting app: receipt scanning</button>
+        </div>
+      </form>
+
+      <p class="d-status" id="d-status" role="status" aria-live="polite"></p>
+      <div class="d-error" id="d-error" role="alert" hidden></div>
+
+      <section class="card result" id="d-results" aria-label="Orbit’s answer" hidden>
+        <div class="call" id="d-call" aria-live="polite"></div>
+        <dl class="key" id="d-key"></dl>
+        <ul class="views" id="d-views"></ul>
+
+        <details class="more" id="d-costs">
+          <summary>See and change the costs</summary>
+          <p class="plain" id="d-plain" aria-live="polite"></p>
+          <div class="stale" id="d-stale" hidden>
+            <span>You changed the numbers.</span>
+            <button type="button" class="small-btn" id="d-update">Update the answer</button>
+          </div>
+          <div class="inputs" id="d-inputs"></div>
+          <div id="d-parts"></div>
+          <p class="small-note" id="d-assumptions"></p>
+        </details>
+
+        <details class="more" id="d-why" hidden>
+          <summary>Why this answer</summary>
+          <div id="d-reasons"></div>
+        </details>
+
+        <details class="more fund" id="fund" hidden>
+          <summary>Pay for it by selling stock</summary>
+          <p class="small-note">Which shares to sell to cover the cost to build. It starts with a made-up portfolio.</p>
+          <fieldset class="goal">
+            <legend class="visually-hidden">What matters most</legend>
+            <div class="goal-options">
+              <label><input type="radio" name="goal" value="0"><span>Lowest tax</span></label>
+              <label><input type="radio" name="goal" value="0.5" checked><span>Balance both</span></label>
+              <label><input type="radio" name="goal" value="1"><span>Sell overpriced</span></label>
+            </div>
+          </fieldset>
+          <div id="f-result" aria-live="polite"></div>
+          <p class="small-note">A teaching tool, not investment or tax advice.</p>
+
+          <details class="own" id="f-own">
+            <summary>Use your own stocks</summary>
+            <form class="fund-ask" id="f-form" novalidate>
+              <label class="field"><span>Describe them, or edit the table</span><textarea id="f-query" rows="2" maxlength="600" placeholder="400 shares of ACME bought at $60, now $150"></textarea></label>
+              <div class="fund-buttons">
+                <button type="submit" class="btn btn-primary" id="f-read">Fill in the table</button>
+                <button type="button" class="small-btn" id="f-sample">Back to the made-up portfolio</button>
+              </div>
+            </form>
+            <p class="f-status" id="f-status" role="status" aria-live="polite"></p>
+
+            <div class="rows" id="f-rows"></div>
+            <button type="button" class="small-btn" id="f-add">+ Add a stock</button>
+
+            <h3>Over- or underpriced?</h3>
+            <p class="small-note">Compares the price with what similar companies sell for and with five more years of earnings. It’s an estimate, not a prediction.</p>
+            <div id="f-checks"></div>
+
+            <div class="fund-settings">
+              <label class="field"><span>Cash needed after tax</span><span class="money usd"><input id="f-budget" type="number" min="1" max="100000000000" step="any" inputmode="decimal"></span></label>
+              <label class="field"><span>Federal tax rate (%)</span><input id="f-rate" type="number" min="0" max="60" step="any" value="21" inputmode="decimal"></label>
+              <label class="field"><span>Yearly return you’d want (%)</span><input id="f-wanted" type="number" min="1" max="50" step="any" value="10" inputmode="decimal"></label>
+            </div>
+          </details>
+        </details>
+
+        <button type="button" class="small-btn ask-more" id="d-discuss" hidden>Ask a follow-up question</button>
+      </section>
+    </div>
+  </section>
+
+  <section class="chat-section" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
     <div class="wrap">
       <div class="shell">
         <aside class="scene">
@@ -88,9 +189,11 @@
           </form>
         </div>
       </div>
-      <p class="note">Replies come from an open-weight AI model running on Groq, through a small server I deployed on Vercel so the API key never reaches your browser. AI can make mistakes. <a href="https://github.com/mligamari/orbit-chatbot" target="_blank" rel="noopener">Code on GitHub ↗</a></p>
     </div>
   </section>
+  <div class="wrap">
+      <p class="note">Replies come from an open-weight AI model running on Groq, through a small server I deployed on Vercel so the API key never reaches your browser. AI can make mistakes, so check anything important. <a href="https://github.com/mligamari/orbit-chatbot" target="_blank" rel="noopener">Code on GitHub ↗</a></p>
+  </div>
 </main>
 
 <footer>

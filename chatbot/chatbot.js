@@ -186,6 +186,16 @@
     input.focus();
   });
 
+  // The decision room hands its result over so the visitor can ask follow-up questions.
+  document.addEventListener("orbit:discuss", function (e) {
+    newChatBtn.click();
+    statusEl.textContent = "";
+    history.push({ role: "user", content: e.detail.context.slice(0, MAX_CHARS) });
+    history.push({ role: "assistant", content: e.detail.opener });
+    addMessage("assistant", e.detail.opener);
+    input.focus();
+  });
+
   // ---------- Networking ----------
   function send(text) {
     // On phones the robot sits above the chat; bring the whole chat into view.
