@@ -14,7 +14,7 @@
   // Same limits as the server.
   var FIELDS = [
     { key: "units_per_month", label: function () { return "Volume per month"; }, min: 0, max: 1e9 },
-    { key: "added_revenue_per_unit", label: function (u) { return "Added revenue per " + u; }, min: -1e6, max: 1e6, usd: true },
+    { key: "added_revenue_per_unit", label: function (u) { return "Extra revenue per " + u; }, min: -1e6, max: 1e6, usd: true },
   ];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -283,15 +283,17 @@
     updateParts();
     var n = readNumbers();
     var r = n && finance(n);
+    var sales = r && n.units_per_month * n.added_revenue_per_unit, costs = r && sales - r.monthly;
+    $("d-plain").textContent = !r ? "Fill in every number to see the answer."
+      : "At " + n.units_per_month.toLocaleString("en-US") + " a month, this brings in " + money(sales) + " and costs " + money(costs) + " to run. " +
+        (r.monthly > 0 ? "That’s " + money(r.monthly) + " of extra profit a month" + (n.upfront_cost > 0 ? ", which earns back the " + money(n.upfront_cost) + " build cost in " + paybackText(r.payback).replace("Under", "under") + "." : ".")
+          : r.monthly < 0 ? "It loses " + money(-r.monthly) + " a month, so it never earns back the cost to build it." : "It only breaks even, so it never earns back the cost to build it.");
     var rows = [
-      ["Upfront cost", r && money(n.upfront_cost), false],
-      ["Added cost per " + state.unit, r && money(n.added_cost_per_unit, true), false],
-      ["Added fixed cost per month", r && money(n.added_fixed_cost_per_month), false],
-      ["Added profit per " + state.unit, r && money(r.margin, true), r && r.margin < 0],
-      ["Added profit per month", r && money(r.monthly), r && r.monthly < 0],
-      ["First year, after upfront cost", r && money(r.firstYear), r && r.firstYear < 0],
-      ["Time to earn back the upfront cost", r && paybackText(r.payback), r && r.payback === null],
-      ["Volume needed to break even", r && (r.breakEven === null ? "None is enough" : Math.ceil(r.breakEven).toLocaleString("en-US") + " a month"), r && r.breakEven === null],
+      ["Extra sales a month", r && money(sales), r && sales < 0],
+      ["Running costs a month", r && money(costs), false],
+      ["Extra profit a month", r && money(r.monthly), r && r.monthly < 0],
+      ["One-time cost to build", r && money(n.upfront_cost), false],
+      ["Volume needed to break even", r && (r.breakEven === null ? "No volume is enough" : Math.ceil(r.breakEven).toLocaleString("en-US") + " a month"), r && r.breakEven === null],
     ];
     outputsEl.textContent = "";
     rows.forEach(function (row) {

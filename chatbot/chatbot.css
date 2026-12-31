@@ -129,6 +129,8 @@ h1 { font-weight: 400; font-size: clamp(2.3rem, 9vw, 4.6rem); line-height: 1.04;
 .badge.concerned, .badge.test_first { background: #fbeccb; color: #6b4700; }
 .badge.oppose, .badge.no_go { background: #fbe0e1; color: #a3282f; }
 
+.numbers .lead-line { font-size: 1.2rem; line-height: 1.45; letter-spacing: -0.01em; margin: 18px 0 0; }
+.try { margin: 14px 0 0; font-size: 0.92rem; }
 .numbers-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; margin: 22px 0 18px; }
 .inputs { display: grid; gap: 12px; align-content: start; }
 .inputs .field { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 12px; }

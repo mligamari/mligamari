@@ -82,16 +82,20 @@
 
         <section class="card parts" aria-labelledby="parts-h">
           <h2 id="parts-h">What it takes, step by step</h2>
-          <p class="muted">Supply chain’s cost breakdown. The amounts are rough guesses from the AI, not quotes, so change any that look off.</p>
+          <p class="muted">What this product needs at each stage of its supply chain. The amounts are rough guesses from the AI, not quotes, so change any that look off.</p>
           <div id="d-parts"></div>
         </section>
 
         <section class="card numbers" aria-labelledby="numbers-h">
-          <h2 id="numbers-h">Does it pay off?</h2>
-          <p class="muted">Costs come from the breakdown above. Volume and revenue start as AI guesses, so put in your own. Plain code does the math.</p>
+          <h2 id="numbers-h">Is it worth building?</h2>
+          <p class="muted">A change is worth building when the extra money it brings in beats what it costs. In a real company, product and marketing estimate the sales, engineering and supply chain estimate the costs, and finance checks the math.</p>
+          <p class="lead-line" id="d-plain" aria-live="polite"></p>
           <div class="numbers-grid">
-            <div class="inputs" id="d-inputs"></div>
-            <dl class="outputs" id="d-outputs" aria-live="polite"></dl>
+            <div>
+              <div class="inputs" id="d-inputs"></div>
+              <p class="muted try">These two are the AI’s guesses too. Change them to see how much the change would have to sell to be worth it.</p>
+            </div>
+            <dl class="outputs" id="d-outputs"></dl>
           </div>
           <ul class="assumptions" id="d-assumptions"></ul>
         </section>
